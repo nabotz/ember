@@ -1,31 +1,31 @@
-# Ember 🔥
+# Ember
 
-**Know before you burn.** Read-only liquidation and funding copilot for Phoenix perps traders on Solana, delivered as a Telegram bot.
+Read-only liquidation and funding monitor for Phoenix perps on Solana, delivered as a Telegram bot: [@emberperpbot](https://t.me/emberperpbot).
 
 ## The problem
 
-Perp traders get liquidated while they sleep, commute, or stare at a different chart. The exchange UI only helps while it is open, and "8% from liquidation" means very different things on BTC and on a memecoin. Funding is a slow leak that most traders never add up until it has eaten their margin.
+Perp positions get liquidated while their owners sleep or look at another chart. The exchange UI only helps while it is open. A distance like "8% from liquidation" also hides the real risk: on BTC that is a quiet week, on a small-cap it is one bad hour. Funding drains margin slowly and few traders add it up.
 
 ## What Ember does
 
-Ember watches a Phoenix perps wallet from the outside, with **no wallet connect, no signing and no API key**, and talks to you in Telegram:
+You give Ember a wallet address. It never asks for a wallet connection, a signature or an API key. It reports in Telegram:
 
-- **How close is liquidation, really?** Each position's distance to Phoenix's own liquidation price, in percent *and* in units of that market's 24h realized volatility (σ). "1.3% away, 0.3σ" says *one ordinary hour can end this*.
-- **Tell me before, not after.** A tiered alert ladder (🔵 watch → 🟡 warning → 🟠 danger → 🔴 critical) escalates immediately and stays quiet while nothing changes. It also flags new liquidations in the wallet's history.
-- **What is funding costing me?** Net paid/received over 24h and 7d, today's run-rate, and *how many days until funding alone eats your margin buffer*.
-- **What if?** `/whatif SOL -15` reprices the account with a margin model that reproduces Phoenix's liquidation price on live data.
-- **Liquidation radar.** `/radar` lists real Phoenix wallets closest to liquidation right now, found by reading Solana transaction logs. One tap watches one.
-- **Ask in plain words** ("which position is most at risk?", "kalau SOL turun 10%?") with a keyword router that always works, or your own LLM key (BYOK) for free-form questions. The same tools are exposed over **MCP**, so agents like Claude can use them too.
+- Distance to liquidation for each position, measured against Phoenix's own liquidation price, in percent and in multiples of the market's 24h realized volatility (σ). A position 1.3% away at 0.3σ can be closed by an ordinary hour.
+- Alerts when that distance shrinks, on a four-step ladder (watch, warning, danger, critical). Escalations are sent at once; a recovery is sent only after two confirming readings. New entries in the wallet's liquidation history are reported too.
+- Funding paid and received over 24h and 7d, the current daily run-rate, and the number of days until funding alone would consume the margin buffer.
+- What-if repricing: `/whatif SOL -15` reruns the margin math at the shocked price.
+- `/radar`: real Phoenix wallets closest to liquidation right now, found by reading Solana transaction logs.
+- Questions in plain language ("which position is most at risk?", "kalau SOL turun 10%?") through a keyword router. Users who want free-form answers can add their own LLM key. The same tools are available to AI agents over MCP.
 
-**Who it's for:** Phoenix traders who can't watch the screen 24/7, people following other traders' wallets, and community or desk risk monitors.
+It is meant for Phoenix traders who cannot watch the screen all day, for people following other traders' wallets, and for anyone monitoring a desk or community's exposure.
 
-## Why Solana, why Phoenix
+## Why Solana and Phoenix
 
-- **Risk is public on-chain, so a copilot can be read-only.** Phoenix positions, margin and liquidation history live on Solana and are served by a public API. Anyone can monitor any wallet without custody or credentials; on a centralized exchange the same tool would need your API key.
-- **Same numbers as the exchange.** Ember reads Phoenix's own liquidation prices and risk tiers through the Rise SDK. Its what-if model is tested against Phoenix's live values: $214.00 modeled vs $214.01 from the API on the fixture wallet.
-- **Block-speed markets need fast warnings.** Solana produces a block about every 400 ms, and a perp can go from danger to liquidated within minutes. Ember polls every 15 s and alerts on the first worsening reading.
-- **Only possible on an open ledger.** The radar finds active traders by walking Phoenix fills → Solana transaction logs → trader PDA → wallet.
-- **Sustainable by design.** The core is free and stateless apart from a JSON store. LLM costs are carried by the user's own key (BYOK), so serving more users costs almost nothing. A natural next step is a one-tap "reduce position" link routed with a Phoenix Flight builder code; it is not built, since Ember is read-only today.
+- Positions, margin and liquidation history are on-chain and served by Phoenix's public API, so any wallet can be monitored without custody or credentials. The same tool on a centralized exchange would need the user's API key.
+- Ember reports Phoenix's own liquidation prices and risk tiers, read through the Rise SDK. Its what-if model is checked against them in tests: $214.00 modeled against $214.01 from the API for the fixture wallet.
+- Solana produces a block roughly every 400 ms, and a leveraged position can go from danger to liquidated in minutes. Ember polls watched wallets every 15 s and alerts on the first worse reading.
+- The radar works only because the ledger is open: Phoenix fills lead to Solana transaction logs, which lead to trader accounts and their owners.
+- Running costs stay near zero. There is no database server, and LLM calls are billed to the user's own key. A possible next step, not built, is a one-tap "reduce position" link routed through a Phoenix Flight builder code.
 
 ## Try it
 
@@ -33,14 +33,14 @@ Ember watches a Phoenix perps wallet from the outside, with **no wallet connect,
 
 Commands to try first:
 
-- `/start` — intro card with buttons to watch a wallet or start the demo
+- `/start` — intro with buttons for the demo and the radar
 - `/demo` — a scripted ~3-minute liquidation scenario, no wallet needed
 - `/radar` — real Phoenix wallets closest to liquidation right now, one tap to watch
 - `/watch <address>` — watch any public Solana wallet (read-only, no signing)
 - `/status` — risk card for your watched wallet
 - `/funding` — funding paid or received over 24h and 7d
 - `/whatif SOL -10` — what a 10% SOL drop does to your margin
-- Or just ask: "Which position is most at risk?"
+- a plain question, e.g. "which position is most at risk?"
 
 ## Commands
 
