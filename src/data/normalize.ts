@@ -1,6 +1,7 @@
 // Raw Phoenix API JSON -> domain types. The only place that knows API shapes.
 import type {
   AccountSnapshot,
+  AssetClass,
   Candle,
   FundingPayment,
   LiquidationEvent,
@@ -57,6 +58,18 @@ export interface RawTraderState {
   authority: string;
   slot: number;
   snapshot: { subaccounts: RawSubaccount[] };
+}
+
+/** Asset class per market from /v1/view/exchange/markets metadata (FX pairs have none). */
+export function assetClassesFromMarkets(markets: { symbol: string; metadata?: { assetClass?: string | null } | null }[]): Record<string, AssetClass> {
+  const known: AssetClass[] = ["crypto", "equities", "commodities", "fx"];
+  return Object.fromEntries(
+    markets.map((m) => {
+      const c = (m.metadata?.assetClass ?? undefined) as AssetClass | undefined;
+      const cls: AssetClass = c && known.includes(c) ? c : /^[A-Z]{3}USD$|^USD[A-Z]{3}$/.test(m.symbol) ? "fx" : "other";
+      return [m.symbol, cls];
+    }),
+  );
 }
 
 /** baseLotsDecimals per market symbol, from /v1/view/exchange/markets. */

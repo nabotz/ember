@@ -12,6 +12,8 @@ import type {
   ChatSettings,
   Digest,
   MarketFunding,
+  AssetClass,
+  RiskAnalysis,
   Candle,
   FundingPayment,
   FundingSummary,
@@ -34,6 +36,8 @@ export interface DataSource {
    * it fall back to hourly candle closes. Replay returns the scenario path so far.
    */
   getPriceHistory?(authority: string, symbol: string): Promise<PricePoint[]>;
+  /** Asset class per market symbol (crypto, equities, ...). */
+  getAssetClasses?(): Promise<Record<string, AssetClass>>;
 }
 
 export interface RiskOptions {
@@ -48,6 +52,8 @@ export interface RiskService {
   getLiquidations(authority: string): Promise<LiquidationEvent[]>;
   /** Price path for a chart (last ~48h live; scenario path for demo), oldest first. Never throws: [] when unknown. */
   getPriceHistory(authority: string, symbol: string): Promise<PricePoint[]>;
+  /** Stress test, safety plan, funding drift, correlations and exposure. */
+  analyze(authority: string): Promise<RiskAnalysis>;
 }
 
 export interface Watch {

@@ -5,7 +5,7 @@ import type {
   LiquidationEvent,
   PositionRisk,
   PriceShock,
-  WhatIfResult, PricePoint } from "../core/types.js";
+  WhatIfResult, PricePoint, RiskAnalysis } from "../core/types.js";
 
 const at = Date.parse("2026-12-07T14:10:20.304Z");
 const antShort: PositionRisk = {
@@ -126,6 +126,36 @@ export class FakeRiskService implements RiskService {
   async getLiquidations(authority: string): Promise<LiquidationEvent[]> {
     await this.getRisk(authority);
     return structuredClone(this.history);
+  }
+
+  async analyze(authority: string): Promise<RiskAnalysis> {
+    const risk = await this.getRisk(authority);
+    const worst = risk.positions[0];
+    return {
+      authority,
+      at: risk.at,
+      stress: [
+        { label: "Every position 1σ against you", level: "danger", riskTier: "safe", bufferUsd: 61, liquidated: [] },
+        { label: "Every position 2σ against you", level: "critical", riskTier: "atRisk", bufferUsd: 27, liquidated: [] },
+        { label: "Every position 3σ against you", level: "critical", riskTier: "liquidatable", bufferUsd: -4, liquidated: worst ? [worst.symbol] : [] },
+        { label: "Crypto −10%", level: "critical", riskTier: "atRisk", bufferUsd: 18, liquidated: [] },
+      ],
+      safety: worst
+        ? {
+            symbol: worst.symbol,
+            side: worst.side,
+            targetLevel: "watch",
+            targetDistancePct: 0.155,
+            targetSigma: 2.5,
+            currentDistancePct: worst.distancePct ?? 0,
+            addCollateralUsd: 142.5,
+            reduceFraction: 0.35,
+          }
+        : null,
+      fundingDrift: worst ? { symbol: worst.symbol, perDayUsd: -0.94, liqNow: 45.17, liqIn7d: 45.29 } : null,
+      correlations: [{ a: "SOL", b: "ETH", rho: 0.86, effect: "concentrates" }],
+      exposure: [{ assetClass: "crypto", longUsd: 2471, shortUsd: 0 }],
+    };
   }
 
   async getPriceHistory(authority: string, symbol: string): Promise<PricePoint[]> {

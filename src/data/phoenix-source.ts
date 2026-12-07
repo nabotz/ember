@@ -4,6 +4,7 @@ import { createPhoenixClient } from "@ellipsis-labs/rise";
 import type { DataSource } from "../core/ports.js";
 import type { AccountSnapshot, Candle, FundingPayment, LiquidationEvent } from "../core/types.js";
 import {
+  assetClassesFromMarkets,
   lotDecimalsFromMarkets,
   normalizeCandles,
   normalizeFunding,
@@ -94,16 +95,16 @@ export function createLiveSource(opts: LiveSourceOptions = {}): DataSource {
     });
   }
 
+  type RawMarket = { symbol: string; baseLotsDecimals: number; metadata?: { assetClass?: string | null } | null };
+  const marketList = new TtlCache<RawMarket[]>(60 * MIN);
   const lots = new TtlCache<LotDecimals>(60 * MIN);
   const candles = new TtlCache<Candle[]>(15 * MIN);
   const funding = new TtlCache<FundingPayment[]>(5 * MIN);
   // Short TTL: liquidation history drives the "you got liquidated" alert.
   const liquidations = new TtlCache<LiquidationEvent[]>(30_000);
 
-  const lotDecimals = () =>
-    lots.get("markets", async () =>
-      lotDecimalsFromMarkets(await getJson<{ symbol: string; baseLotsDecimals: number }[]>("/v1/view/exchange/markets")),
-    );
+  const markets = () => marketList.get("markets", () => getJson<RawMarket[]>("/v1/view/exchange/markets"));
+  const lotDecimals = () => lots.get("markets", async () => lotDecimalsFromMarkets(await markets()));
 
   return {
     kind: "live",
@@ -143,6 +144,10 @@ export function createLiveSource(opts: LiveSourceOptions = {}): DataSource {
         );
         return normalizeCandles(res.bars);
       });
+    },
+
+    async getAssetClasses() {
+      return assetClassesFromMarkets(await markets());
     },
 
     getLiquidations(authority) {

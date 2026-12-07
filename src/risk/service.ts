@@ -1,6 +1,7 @@
 import type { DataSource, RiskOptions, RiskService } from "../core/ports.js";
 import { RISK_TIERS, type AccountSnapshot } from "../core/types.js";
 import { assessRisk } from "./engine.js";
+import { classExposure, correlations, fundingDrift, safetyPlan, stressTest } from "./analysis.js";
 import { applyShocks } from "./margin-model.js";
 import { realizedVol24h } from "./volatility.js";
 
@@ -38,11 +39,18 @@ export function createRiskService(source: DataSource): RiskService {
       Promise.all(
         symbols.map(async (sym) => {
           const candles = await source.getCandles(sym, now - 8 * DAY).catch(() => []);
-          return [sym, realizedVol24h(candles)] as const;
+          return [sym, candles] as const;
         }),
       ),
     ]);
-    return { snapshot, funding, vols: Object.fromEntries(vols), now };
+    const candles = Object.fromEntries(vols);
+    return {
+      snapshot,
+      funding,
+      candles,
+      vols: Object.fromEntries(vols.map(([sym, c]) => [sym, realizedVol24h(c)])),
+      now,
+    };
   }
 
   const assess = (snapshot: AccountSnapshot, ctx: Awaited<ReturnType<typeof load>>) =>
@@ -70,6 +78,21 @@ export function createRiskService(source: DataSource): RiskService {
       return { shocks, before: assess(ctx.snapshot, ctx), after: assess(shocked, ctx), liquidated };
     },
     getLiquidations: (authority) => source.getLiquidations(authority),
+    async analyze(authority) {
+      const ctx = await load(authority);
+      const classes = (await source.getAssetClasses?.().catch(() => ({}))) ?? {};
+      const input = { ...ctx, classes };
+      const worst = assess(ctx.snapshot, ctx).positions[0];
+      return {
+        authority,
+        at: ctx.snapshot.takenAt,
+        stress: stressTest(input),
+        safety: safetyPlan(input, worst),
+        fundingDrift: fundingDrift(input, worst),
+        correlations: correlations(input),
+        exposure: classExposure(input),
+      };
+    },
     async getPriceHistory(authority, symbol) {
       try {
         if (source.getPriceHistory) return await source.getPriceHistory(authority, symbol);
@@ -97,5 +120,6 @@ export function createRoutingRiskService(opts: {
     whatIf: (a, shocks) => pick(a).whatIf(a, shocks),
     getLiquidations: (a) => pick(a).getLiquidations(a),
     getPriceHistory: (a, s) => pick(a).getPriceHistory(a, s),
+    analyze: (a) => pick(a).analyze(a),
   };
 }

@@ -206,6 +206,69 @@ export interface Digest {
   failed: { authority: string; label?: string }[];
 }
 
+export type AssetClass = "crypto" | "equities" | "commodities" | "fx" | "other";
+
+/** One stress scenario's outcome for the whole account. */
+export interface StressRow {
+  /** e.g. "Every position 2σ against you", "Crypto −10%". */
+  label: string;
+  level: AlertLevel;
+  riskTier: RiskTier;
+  bufferUsd: number;
+  /** Symbols the scenario newly pushes past maintenance (liquidation). */
+  liquidated: string[];
+}
+
+/** What it takes to bring the most at-risk position back to the target distance. */
+export interface SafetyPlan {
+  symbol: string;
+  side: Side;
+  /** Target level name and distance, e.g. "watch" at 2.5σ. */
+  targetLevel: AlertLevel;
+  targetDistancePct: number;
+  targetSigma: number | null;
+  currentDistancePct: number;
+  /** USDC to deposit into that position's subaccount; 0 when already there. */
+  addCollateralUsd: number;
+  /** Fraction (0..1) of the position to close instead, before fees; null when closing 99% would not be enough. */
+  reduceFraction: number | null;
+}
+
+/** How funding moves the most at-risk position's liquidation price if rates stay where they are. */
+export interface FundingDrift {
+  symbol: string;
+  /** Net funding of that subaccount per day, > 0 received. */
+  perDayUsd: number;
+  liqNow: number;
+  liqIn7d: number;
+}
+
+export interface CorrelationPair {
+  a: string;
+  b: string;
+  /** Pearson correlation of hourly returns over the last 7 days. */
+  rho: number;
+  /** Whether the pair adds risk (concentrates) or offsets it (hedges), given the sides held. */
+  effect: "concentrates" | "hedges";
+}
+
+export interface ClassExposure {
+  assetClass: AssetClass;
+  longUsd: number;
+  shortUsd: number;
+}
+
+export interface RiskAnalysis {
+  authority: string;
+  at: number;
+  stress: StressRow[];
+  safety: SafetyPlan | null;
+  fundingDrift: FundingDrift | null;
+  /** Up to 3 pairs, strongest |rho| first. */
+  correlations: CorrelationPair[];
+  exposure: ClassExposure[];
+}
+
 export type AlertKind = "level_up" | "level_down" | "liquidated";
 
 export interface AlertEvent {

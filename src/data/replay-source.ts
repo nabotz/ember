@@ -8,10 +8,11 @@ import solRates from "../../fixtures/live/funding-rates.SOL.json" with { type: "
 import antRates from "../../fixtures/live/funding-rates.ANT.json" with { type: "json" };
 import solMark from "../../fixtures/live/mark-price.SOL.json" with { type: "json" };
 import antMark from "../../fixtures/live/mark-price.ANT.json" with { type: "json" };
+import markets from "../../fixtures/live/markets.json" with { type: "json" };
 import type { DataSource, DemoControl } from "../core/ports.js";
 import type { AccountSnapshot, Candle, FundingPayment, Position, PricePoint, Side, Subaccount } from "../core/types.js";
 import { applyShocks, estimateLiquidationPrice, tierFor } from "../risk/margin-model.js";
-import { normalizeCandles } from "./normalize.js";
+import { assetClassesFromMarkets, normalizeCandles } from "./normalize.js";
 
 const HOUR = 3_600_000;
 const MAINTENANCE_OF_INITIAL = 0.5;
@@ -191,6 +192,9 @@ export function createReplay(opts: ReplayOptions = {}): { source: DataSource; de
     },
     async getLiquidations() {
       return [];
+    },
+    async getAssetClasses() {
+      return assetClassesFromMarkets(markets);
     },
     async getPriceHistory(authority, symbol) {
       const leg = scenario.legs.find((l) => l.symbol === symbol);
