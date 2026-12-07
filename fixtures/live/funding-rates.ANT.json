@@ -1,0 +1,678 @@
+{
+  "marketId": 23464,
+  "symbol": "ANT",
+  "rates": [
+    {
+      "timestamp": 1796050800,
+      "fundingRatePercentage": "-0.000509"
+    },
+    {
+      "timestamp": 1796054400,
+      "fundingRatePercentage": "-0.000604"
+    },
+    {
+      "timestamp": 1796058000,
+      "fundingRatePercentage": "-0.000894"
+    },
+    {
+      "timestamp": 1796061600,
+      "fundingRatePercentage": "-0.001563"
+    },
+    {
+      "timestamp": 1796065200,
+      "fundingRatePercentage": "-0.001570"
+    },
+    {
+      "timestamp": 1796068800,
+      "fundingRatePercentage": "-0.000884"
+    },
+    {
+      "timestamp": 1796072400,
+      "fundingRatePercentage": "-0.001233"
+    },
+    {
+      "timestamp": 1796076000,
+      "fundingRatePercentage": "0.000000"
+    },
+    {
+      "timestamp": 1796079600,
+      "fundingRatePercentage": "0.000381"
+    },
+    {
+      "timestamp": 1796083202,
+      "fundingRatePercentage": "-0.001424"
+    },
+    {
+      "timestamp": 1796086802,
+      "fundingRatePercentage": "-0.000479"
+    },
+    {
+      "timestamp": 1796090400,
+      "fundingRatePercentage": "-0.000288"
+    },
+    {
+      "timestamp": 1796094000,
+      "fundingRatePercentage": "0.000471"
+    },
+    {
+      "timestamp": 1796097600,
+      "fundingRatePercentage": "0.000000"
+    },
+    {
+      "timestamp": 1796101200,
+      "fundingRatePercentage": "0.000096"
+    },
+    {
+      "timestamp": 1796104801,
+      "fundingRatePercentage": "0.000678"
+    },
+    {
+      "timestamp": 1796108401,
+      "fundingRatePercentage": "0.000582"
+    },
+    {
+      "timestamp": 1796112000,
+      "fundingRatePercentage": "0.000678"
+    },
+    {
+      "timestamp": 1796115600,
+      "fundingRatePercentage": "-0.000880"
+    },
+    {
+      "timestamp": 1796119200,
+      "fundingRatePercentage": "-0.001157"
+    },
+    {
+      "timestamp": 1796122800,
+      "fundingRatePercentage": "0.000480"
+    },
+    {
+      "timestamp": 1796126401,
+      "fundingRatePercentage": "-0.000673"
+    },
+    {
+      "timestamp": 1796130001,
+      "fundingRatePercentage": "-0.001333"
+    },
+    {
+      "timestamp": 1796133601,
+      "fundingRatePercentage": "0.000575"
+    },
+    {
+      "timestamp": 1796137201,
+      "fundingRatePercentage": "0.000652"
+    },
+    {
+      "timestamp": 1796140800,
+      "fundingRatePercentage": "0.000542"
+    },
+    {
+      "timestamp": 1796144400,
+      "fundingRatePercentage": "-0.000092"
+    },
+    {
+      "timestamp": 1796148000,
+      "fundingRatePercentage": "-0.000985"
+    },
+    {
+      "timestamp": 1796151600,
+      "fundingRatePercentage": "0.000179"
+    },
+    {
+      "timestamp": 1796155200,
+      "fundingRatePercentage": "0.000268"
+    },
+    {
+      "timestamp": 1796158800,
+      "fundingRatePercentage": "-0.000271"
+    },
+    {
+      "timestamp": 1796162400,
+      "fundingRatePercentage": "0.000544"
+    },
+    {
+      "timestamp": 1796166001,
+      "fundingRatePercentage": "0.000643"
+    },
+    {
+      "timestamp": 1796169600,
+      "fundingRatePercentage": "-0.000917"
+    },
+    {
+      "timestamp": 1796173200,
+      "fundingRatePercentage": "0.000091"
+    },
+    {
+      "timestamp": 1796176800,
+      "fundingRatePercentage": "-0.001571"
+    },
+    {
+      "timestamp": 1796180400,
+      "fundingRatePercentage": "-0.000931"
+    },
+    {
+      "timestamp": 1796184000,
+      "fundingRatePercentage": "-0.000834"
+    },
+    {
+      "timestamp": 1796187600,
+      "fundingRatePercentage": "-0.000557"
+    },
+    {
+      "timestamp": 1796191200,
+      "fundingRatePercentage": "-0.000745"
+    },
+    {
+      "timestamp": 1796194800,
+      "fundingRatePercentage": "0.000558"
+    },
+    {
+      "timestamp": 1796198401,
+      "fundingRatePercentage": "0.000650"
+    },
+    {
+      "timestamp": 1796202000,
+      "fundingRatePercentage": "0.000559"
+    },
+    {
+      "timestamp": 1796205600,
+      "fundingRatePercentage": "0.000373"
+    },
+    {
+      "timestamp": 1796209200,
+      "fundingRatePercentage": "0.000564"
+    },
+    {
+      "timestamp": 1796212800,
+      "fundingRatePercentage": "0.000652"
+    },
+    {
+      "timestamp": 1796216400,
+      "fundingRatePercentage": "0.000654"
+    },
+    {
+      "timestamp": 1796220000,
+      "fundingRatePercentage": "0.000562"
+    },
+    {
+      "timestamp": 1796223600,
+      "fundingRatePercentage": "0.000540"
+    },
+    {
+      "timestamp": 1796227200,
+      "fundingRatePercentage": "0.000090"
+    },
+    {
+      "timestamp": 1796230800,
+      "fundingRatePercentage": "0.000647"
+    },
+    {
+      "timestamp": 1796234400,
+      "fundingRatePercentage": "0.000641"
+    },
+    {
+      "timestamp": 1796238000,
+      "fundingRatePercentage": "0.000000"
+    },
+    {
+      "timestamp": 1796241600,
+      "fundingRatePercentage": "-0.002324"
+    },
+    {
+      "timestamp": 1796245200,
+      "fundingRatePercentage": "-0.005553"
+    },
+    {
+      "timestamp": 1796248800,
+      "fundingRatePercentage": "-0.003947"
+    },
+    {
+      "timestamp": 1796252400,
+      "fundingRatePercentage": "-0.003773"
+    },
+    {
+      "timestamp": 1796256000,
+      "fundingRatePercentage": "-0.002354"
+    },
+    {
+      "timestamp": 1796259600,
+      "fundingRatePercentage": "-0.001257"
+    },
+    {
+      "timestamp": 1796263200,
+      "fundingRatePercentage": "0.000534"
+    },
+    {
+      "timestamp": 1796266800,
+      "fundingRatePercentage": "0.000447"
+    },
+    {
+      "timestamp": 1796270400,
+      "fundingRatePercentage": "0.000615"
+    },
+    {
+      "timestamp": 1796274000,
+      "fundingRatePercentage": "0.000176"
+    },
+    {
+      "timestamp": 1796277600,
+      "fundingRatePercentage": "0.000353"
+    },
+    {
+      "timestamp": 1796281200,
+      "fundingRatePercentage": "0.000605"
+    },
+    {
+      "timestamp": 1796284800,
+      "fundingRatePercentage": "0.000516"
+    },
+    {
+      "timestamp": 1796288400,
+      "fundingRatePercentage": "0.000603"
+    },
+    {
+      "timestamp": 1796292000,
+      "fundingRatePercentage": "0.000603"
+    },
+    {
+      "timestamp": 1796295600,
+      "fundingRatePercentage": "0.000690"
+    },
+    {
+      "timestamp": 1796299200,
+      "fundingRatePercentage": "0.000611"
+    },
+    {
+      "timestamp": 1796302800,
+      "fundingRatePercentage": "0.000608"
+    },
+    {
+      "timestamp": 1796306400,
+      "fundingRatePercentage": "0.000604"
+    },
+    {
+      "timestamp": 1796310001,
+      "fundingRatePercentage": "0.000683"
+    },
+    {
+      "timestamp": 1796313600,
+      "fundingRatePercentage": "0.000246"
+    },
+    {
+      "timestamp": 1796317200,
+      "fundingRatePercentage": "-0.001836"
+    },
+    {
+      "timestamp": 1796320800,
+      "fundingRatePercentage": "0.000585"
+    },
+    {
+      "timestamp": 1796324400,
+      "fundingRatePercentage": "0.000588"
+    },
+    {
+      "timestamp": 1796328000,
+      "fundingRatePercentage": "0.000672"
+    },
+    {
+      "timestamp": 1796331600,
+      "fundingRatePercentage": "0.000413"
+    },
+    {
+      "timestamp": 1796335200,
+      "fundingRatePercentage": "0.000662"
+    },
+    {
+      "timestamp": 1796338800,
+      "fundingRatePercentage": "-0.001740"
+    },
+    {
+      "timestamp": 1796342400,
+      "fundingRatePercentage": "-0.000734"
+    },
+    {
+      "timestamp": 1796346000,
+      "fundingRatePercentage": "0.000487"
+    },
+    {
+      "timestamp": 1796349600,
+      "fundingRatePercentage": "0.000645"
+    },
+    {
+      "timestamp": 1796353200,
+      "fundingRatePercentage": "0.000679"
+    },
+    {
+      "timestamp": 1796356800,
+      "fundingRatePercentage": "0.000601"
+    },
+    {
+      "timestamp": 1796360400,
+      "fundingRatePercentage": "0.000604"
+    },
+    {
+      "timestamp": 1796364000,
+      "fundingRatePercentage": "0.000610"
+    },
+    {
+      "timestamp": 1796367600,
+      "fundingRatePercentage": "0.000256"
+    },
+    {
+      "timestamp": 1796371200,
+      "fundingRatePercentage": "-0.000430"
+    },
+    {
+      "timestamp": 1796374800,
+      "fundingRatePercentage": "0.000515"
+    },
+    {
+      "timestamp": 1796378400,
+      "fundingRatePercentage": "0.000597"
+    },
+    {
+      "timestamp": 1796382000,
+      "fundingRatePercentage": "0.000683"
+    },
+    {
+      "timestamp": 1796385600,
+      "fundingRatePercentage": "0.000595"
+    },
+    {
+      "timestamp": 1796389200,
+      "fundingRatePercentage": "0.000595"
+    },
+    {
+      "timestamp": 1796392800,
+      "fundingRatePercentage": "0.000423"
+    },
+    {
+      "timestamp": 1796396401,
+      "fundingRatePercentage": "0.000611"
+    },
+    {
+      "timestamp": 1796400001,
+      "fundingRatePercentage": "0.000085"
+    },
+    {
+      "timestamp": 1796403600,
+      "fundingRatePercentage": "0.000666"
+    },
+    {
+      "timestamp": 1796407200,
+      "fundingRatePercentage": "0.000571"
+    },
+    {
+      "timestamp": 1796410800,
+      "fundingRatePercentage": "0.000665"
+    },
+    {
+      "timestamp": 1796414400,
+      "fundingRatePercentage": "0.000581"
+    },
+    {
+      "timestamp": 1796418001,
+      "fundingRatePercentage": "0.000634"
+    },
+    {
+      "timestamp": 1796421600,
+      "fundingRatePercentage": "0.000080"
+    },
+    {
+      "timestamp": 1796425200,
+      "fundingRatePercentage": "0.000639"
+    },
+    {
+      "timestamp": 1796428800,
+      "fundingRatePercentage": "0.000643"
+    },
+    {
+      "timestamp": 1796432401,
+      "fundingRatePercentage": "0.000639"
+    },
+    {
+      "timestamp": 1796436000,
+      "fundingRatePercentage": "0.008267"
+    },
+    {
+      "timestamp": 1796439600,
+      "fundingRatePercentage": "0.014712"
+    },
+    {
+      "timestamp": 1796443200,
+      "fundingRatePercentage": "0.002997"
+    },
+    {
+      "timestamp": 1796446800,
+      "fundingRatePercentage": "-0.004267"
+    },
+    {
+      "timestamp": 1796450400,
+      "fundingRatePercentage": "0.000551"
+    },
+    {
+      "timestamp": 1796454000,
+      "fundingRatePercentage": "0.003536"
+    },
+    {
+      "timestamp": 1796457600,
+      "fundingRatePercentage": "-0.000473"
+    },
+    {
+      "timestamp": 1796461200,
+      "fundingRatePercentage": "0.000551"
+    },
+    {
+      "timestamp": 1796464800,
+      "fundingRatePercentage": "0.000630"
+    },
+    {
+      "timestamp": 1796468400,
+      "fundingRatePercentage": "0.000552"
+    },
+    {
+      "timestamp": 1796472000,
+      "fundingRatePercentage": "0.000630"
+    },
+    {
+      "timestamp": 1796475600,
+      "fundingRatePercentage": "0.002117"
+    },
+    {
+      "timestamp": 1796479200,
+      "fundingRatePercentage": "0.012197"
+    },
+    {
+      "timestamp": 1796482800,
+      "fundingRatePercentage": "0.004131"
+    },
+    {
+      "timestamp": 1796486400,
+      "fundingRatePercentage": "0.000312"
+    },
+    {
+      "timestamp": 1796490000,
+      "fundingRatePercentage": "0.000625"
+    },
+    {
+      "timestamp": 1796493600,
+      "fundingRatePercentage": "0.000623"
+    },
+    {
+      "timestamp": 1796497200,
+      "fundingRatePercentage": "0.000470"
+    },
+    {
+      "timestamp": 1796500800,
+      "fundingRatePercentage": "0.000625"
+    },
+    {
+      "timestamp": 1796504400,
+      "fundingRatePercentage": "0.001713"
+    },
+    {
+      "timestamp": 1796508000,
+      "fundingRatePercentage": "0.002801"
+    },
+    {
+      "timestamp": 1796511600,
+      "fundingRatePercentage": "0.000622"
+    },
+    {
+      "timestamp": 1796515200,
+      "fundingRatePercentage": "0.000622"
+    },
+    {
+      "timestamp": 1796518801,
+      "fundingRatePercentage": "0.000621"
+    },
+    {
+      "timestamp": 1796522401,
+      "fundingRatePercentage": "0.002737"
+    },
+    {
+      "timestamp": 1796526000,
+      "fundingRatePercentage": "-0.025345"
+    },
+    {
+      "timestamp": 1796529600,
+      "fundingRatePercentage": "-0.000945"
+    },
+    {
+      "timestamp": 1796533200,
+      "fundingRatePercentage": "0.000550"
+    },
+    {
+      "timestamp": 1796536800,
+      "fundingRatePercentage": "-0.000394"
+    },
+    {
+      "timestamp": 1796540401,
+      "fundingRatePercentage": "0.000943"
+    },
+    {
+      "timestamp": 1796544000,
+      "fundingRatePercentage": "0.002979"
+    },
+    {
+      "timestamp": 1796547600,
+      "fundingRatePercentage": "0.000393"
+    },
+    {
+      "timestamp": 1796551200,
+      "fundingRatePercentage": "-0.000393"
+    },
+    {
+      "timestamp": 1796554801,
+      "fundingRatePercentage": "0.000549"
+    },
+    {
+      "timestamp": 1796558400,
+      "fundingRatePercentage": "0.000629"
+    },
+    {
+      "timestamp": 1796562000,
+      "fundingRatePercentage": "-0.009998"
+    },
+    {
+      "timestamp": 1796565600,
+      "fundingRatePercentage": "-0.003150"
+    },
+    {
+      "timestamp": 1796569200,
+      "fundingRatePercentage": "0.006679"
+    },
+    {
+      "timestamp": 1796572800,
+      "fundingRatePercentage": "0.000629"
+    },
+    {
+      "timestamp": 1796576400,
+      "fundingRatePercentage": "0.000629"
+    },
+    {
+      "timestamp": 1796580000,
+      "fundingRatePercentage": "0.000628"
+    },
+    {
+      "timestamp": 1796583600,
+      "fundingRatePercentage": "0.000629"
+    },
+    {
+      "timestamp": 1796587200,
+      "fundingRatePercentage": "-0.000866"
+    },
+    {
+      "timestamp": 1796590800,
+      "fundingRatePercentage": "-0.011738"
+    },
+    {
+      "timestamp": 1796594400,
+      "fundingRatePercentage": "-0.009503"
+    },
+    {
+      "timestamp": 1796598000,
+      "fundingRatePercentage": "-0.002723"
+    },
+    {
+      "timestamp": 1796601600,
+      "fundingRatePercentage": "0.000479"
+    },
+    {
+      "timestamp": 1796605200,
+      "fundingRatePercentage": "-0.001119"
+    },
+    {
+      "timestamp": 1796608800,
+      "fundingRatePercentage": "-0.000395"
+    },
+    {
+      "timestamp": 1796612400,
+      "fundingRatePercentage": "0.000000"
+    },
+    {
+      "timestamp": 1796616000,
+      "fundingRatePercentage": "0.000563"
+    },
+    {
+      "timestamp": 1796619600,
+      "fundingRatePercentage": "0.000082"
+    },
+    {
+      "timestamp": 1796623200,
+      "fundingRatePercentage": "0.000653"
+    },
+    {
+      "timestamp": 1796626800,
+      "fundingRatePercentage": "0.000649"
+    },
+    {
+      "timestamp": 1796630400,
+      "fundingRatePercentage": "0.000489"
+    },
+    {
+      "timestamp": 1796634000,
+      "fundingRatePercentage": "0.000245"
+    },
+    {
+      "timestamp": 1796637600,
+      "fundingRatePercentage": "0.000653"
+    },
+    {
+      "timestamp": 1796641200,
+      "fundingRatePercentage": "0.000653"
+    },
+    {
+      "timestamp": 1796644800,
+      "fundingRatePercentage": "0.000569"
+    },
+    {
+      "timestamp": 1796648400,
+      "fundingRatePercentage": "0.000665"
+    },
+    {
+      "timestamp": 1796652000,
+      "fundingRatePercentage": "0.000588"
+    }
+  ]
+}

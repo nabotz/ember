@@ -1,0 +1,4007 @@
+{
+  "events": [
+    {
+      "timestamp": 1796652000,
+      "symbol": "ANT",
+      "fundingPayment": "0.001218",
+      "fundingRatePercentage": "0.000588",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796648400,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000665",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796648400,
+      "symbol": "SOL",
+      "fundingPayment": "-0.007512",
+      "fundingRatePercentage": "0.001300",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796644800,
+      "symbol": "ANT",
+      "fundingPayment": "0.001218",
+      "fundingRatePercentage": "0.000569",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796644800,
+      "symbol": "SOL",
+      "fundingPayment": "-0.007512",
+      "fundingRatePercentage": "0.001286",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796641200,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000653",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796641200,
+      "symbol": "SOL",
+      "fundingPayment": "-0.007512",
+      "fundingRatePercentage": "0.001287",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796637600,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000653",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796637600,
+      "symbol": "SOL",
+      "fundingPayment": "-0.007512",
+      "fundingRatePercentage": "0.001274",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796634000,
+      "symbol": "ANT",
+      "fundingPayment": "0.000522",
+      "fundingRatePercentage": "0.000245",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796634000,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001118",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796630400,
+      "symbol": "ANT",
+      "fundingPayment": "0.001044",
+      "fundingRatePercentage": "0.000489",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796630400,
+      "symbol": "SOL",
+      "fundingPayment": "-0.007512",
+      "fundingRatePercentage": "0.001297",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796626800,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000649",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796626800,
+      "symbol": "SOL",
+      "fundingPayment": "-0.007512",
+      "fundingRatePercentage": "0.001295",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796623200,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000653",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796623200,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001140",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796619600,
+      "symbol": "ANT",
+      "fundingPayment": "0.000174",
+      "fundingRatePercentage": "0.000082",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796619600,
+      "symbol": "SOL",
+      "fundingPayment": "-0.007512",
+      "fundingRatePercentage": "0.001295",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796616000,
+      "symbol": "ANT",
+      "fundingPayment": "0.001218",
+      "fundingRatePercentage": "0.000563",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796616000,
+      "symbol": "SOL",
+      "fundingPayment": "-0.007512",
+      "fundingRatePercentage": "0.001302",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796612400,
+      "symbol": "SOL",
+      "fundingPayment": "-0.007512",
+      "fundingRatePercentage": "0.001296",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796608800,
+      "symbol": "ANT",
+      "fundingPayment": "-0.000870",
+      "fundingRatePercentage": "-0.000395",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796608800,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001146",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796605200,
+      "symbol": "ANT",
+      "fundingPayment": "-0.002436",
+      "fundingRatePercentage": "-0.001119",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796605200,
+      "symbol": "SOL",
+      "fundingPayment": "-0.007512",
+      "fundingRatePercentage": "0.001317",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796601600,
+      "symbol": "ANT",
+      "fundingPayment": "0.001044",
+      "fundingRatePercentage": "0.000479",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796601600,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001144",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796598000,
+      "symbol": "ANT",
+      "fundingPayment": "-0.005916",
+      "fundingRatePercentage": "-0.002723",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796598000,
+      "symbol": "SOL",
+      "fundingPayment": "-0.007512",
+      "fundingRatePercentage": "0.001320",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796594400,
+      "symbol": "ANT",
+      "fundingPayment": "-0.020706",
+      "fundingRatePercentage": "-0.009503",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796594400,
+      "symbol": "SOL",
+      "fundingPayment": "-0.007512",
+      "fundingRatePercentage": "0.001300",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796590800,
+      "symbol": "ANT",
+      "fundingPayment": "-0.025578",
+      "fundingRatePercentage": "-0.011738",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796590800,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001124",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796587200,
+      "symbol": "ANT",
+      "fundingPayment": "-0.001914",
+      "fundingRatePercentage": "-0.000866",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796587200,
+      "symbol": "SOL",
+      "fundingPayment": "-0.007512",
+      "fundingRatePercentage": "0.001291",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796583600,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000629",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796583600,
+      "symbol": "SOL",
+      "fundingPayment": "-0.007512",
+      "fundingRatePercentage": "0.001297",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796580000,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000628",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796580000,
+      "symbol": "SOL",
+      "fundingPayment": "-0.007512",
+      "fundingRatePercentage": "0.001294",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796576400,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000629",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796576400,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001121",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796572800,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000629",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796572800,
+      "symbol": "SOL",
+      "fundingPayment": "-0.007512",
+      "fundingRatePercentage": "0.001296",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796569200,
+      "symbol": "ANT",
+      "fundingPayment": "0.014790",
+      "fundingRatePercentage": "0.006679",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796569200,
+      "symbol": "SOL",
+      "fundingPayment": "-0.007512",
+      "fundingRatePercentage": "0.001309",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796565600,
+      "symbol": "ANT",
+      "fundingPayment": "-0.006960",
+      "fundingRatePercentage": "-0.003150",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796565600,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001152",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796562000,
+      "symbol": "ANT",
+      "fundingPayment": "-0.021924",
+      "fundingRatePercentage": "-0.009998",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796562000,
+      "symbol": "SOL",
+      "fundingPayment": "-0.007512",
+      "fundingRatePercentage": "0.001301",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796558400,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000629",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796558400,
+      "symbol": "SOL",
+      "fundingPayment": "-0.007512",
+      "fundingRatePercentage": "0.001333",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796554800,
+      "symbol": "ANT",
+      "fundingPayment": "0.001218",
+      "fundingRatePercentage": "0.000549",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796554800,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001169",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796551200,
+      "symbol": "ANT",
+      "fundingPayment": "-0.000870",
+      "fundingRatePercentage": "-0.000393",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796551200,
+      "symbol": "SOL",
+      "fundingPayment": "-0.007512",
+      "fundingRatePercentage": "0.001346",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796547600,
+      "symbol": "ANT",
+      "fundingPayment": "0.000870",
+      "fundingRatePercentage": "0.000393",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796547600,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001187",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796544000,
+      "symbol": "ANT",
+      "fundingPayment": "0.006612",
+      "fundingRatePercentage": "0.002979",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796544000,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001181",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796540400,
+      "symbol": "ANT",
+      "fundingPayment": "0.002088",
+      "fundingRatePercentage": "0.000943",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796540400,
+      "symbol": "SOL",
+      "fundingPayment": "-0.007512",
+      "fundingRatePercentage": "0.001367",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796536800,
+      "symbol": "ANT",
+      "fundingPayment": "-0.000870",
+      "fundingRatePercentage": "-0.000394",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796536800,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001191",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796533200,
+      "symbol": "ANT",
+      "fundingPayment": "0.001218",
+      "fundingRatePercentage": "0.000550",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796533200,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001193",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796529600,
+      "symbol": "ANT",
+      "fundingPayment": "-0.002088",
+      "fundingRatePercentage": "-0.000945",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796529600,
+      "symbol": "SOL",
+      "fundingPayment": "-0.007512",
+      "fundingRatePercentage": "0.001352",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796526000,
+      "symbol": "ANT",
+      "fundingPayment": "-0.055680",
+      "fundingRatePercentage": "-0.025345",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796526000,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001184",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796522400,
+      "symbol": "ANT",
+      "fundingPayment": "0.006090",
+      "fundingRatePercentage": "0.002737",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796522400,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001189",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796518800,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000621",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796518800,
+      "symbol": "SOL",
+      "fundingPayment": "-0.007512",
+      "fundingRatePercentage": "0.001395",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796515200,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000622",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796515200,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001236",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796511600,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000622",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796511600,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001246",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796508000,
+      "symbol": "ANT",
+      "fundingPayment": "0.006264",
+      "fundingRatePercentage": "0.002801",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796508000,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001223",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796504400,
+      "symbol": "ANT",
+      "fundingPayment": "0.003828",
+      "fundingRatePercentage": "0.001713",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796504400,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001237",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796500800,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000625",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796500800,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001245",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796497200,
+      "symbol": "ANT",
+      "fundingPayment": "0.001044",
+      "fundingRatePercentage": "0.000470",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796497200,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001246",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796493600,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000623",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796493600,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001229",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796490000,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000625",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796490000,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001255",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796486400,
+      "symbol": "ANT",
+      "fundingPayment": "0.000696",
+      "fundingRatePercentage": "0.000312",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796486400,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001292",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796482800,
+      "symbol": "ANT",
+      "fundingPayment": "0.009222",
+      "fundingRatePercentage": "0.004131",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796482800,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001265",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796479200,
+      "symbol": "ANT",
+      "fundingPayment": "0.027318",
+      "fundingRatePercentage": "0.012197",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796479200,
+      "symbol": "SOL",
+      "fundingPayment": "-0.006573",
+      "fundingRatePercentage": "0.001269",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796475600,
+      "symbol": "ANT",
+      "fundingPayment": "0.004698",
+      "fundingRatePercentage": "0.002117",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796475600,
+      "symbol": "SOL",
+      "fundingPayment": "-0.005634",
+      "fundingRatePercentage": "0.001112",
+      "positionSize": "9.39",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796472000,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000630",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796468400,
+      "symbol": "ANT",
+      "fundingPayment": "0.001218",
+      "fundingRatePercentage": "0.000552",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796464800,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000630",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796461200,
+      "symbol": "ANT",
+      "fundingPayment": "0.001218",
+      "fundingRatePercentage": "0.000551",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796457600,
+      "symbol": "ANT",
+      "fundingPayment": "-0.001044",
+      "fundingRatePercentage": "-0.000473",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796454000,
+      "symbol": "ANT",
+      "fundingPayment": "0.007830",
+      "fundingRatePercentage": "0.003536",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796450400,
+      "symbol": "ANT",
+      "fundingPayment": "0.001218",
+      "fundingRatePercentage": "0.000551",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796446800,
+      "symbol": "ANT",
+      "fundingPayment": "-0.009396",
+      "fundingRatePercentage": "-0.004267",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796443200,
+      "symbol": "ANT",
+      "fundingPayment": "0.006612",
+      "fundingRatePercentage": "0.002997",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796439600,
+      "symbol": "ANT",
+      "fundingPayment": "0.032538",
+      "fundingRatePercentage": "0.014712",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796436000,
+      "symbol": "ANT",
+      "fundingPayment": "0.018270",
+      "fundingRatePercentage": "0.008267",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796432400,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000639",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796428800,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000643",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796425200,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000639",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796421600,
+      "symbol": "ANT",
+      "fundingPayment": "0.000174",
+      "fundingRatePercentage": "0.000080",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796418000,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000634",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796414400,
+      "symbol": "ANT",
+      "fundingPayment": "0.001218",
+      "fundingRatePercentage": "0.000581",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796410800,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000665",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796407200,
+      "symbol": "ANT",
+      "fundingPayment": "0.001218",
+      "fundingRatePercentage": "0.000571",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796403600,
+      "symbol": "ANT",
+      "fundingPayment": "0.001392",
+      "fundingRatePercentage": "0.000666",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796400000,
+      "symbol": "ANT",
+      "fundingPayment": "0.000174",
+      "fundingRatePercentage": "0.000085",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796396400,
+      "symbol": "ANT",
+      "fundingPayment": "0.001218",
+      "fundingRatePercentage": "0.000611",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796392800,
+      "symbol": "ANT",
+      "fundingPayment": "0.000870",
+      "fundingRatePercentage": "0.000423",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796389200,
+      "symbol": "ANT",
+      "fundingPayment": "0.001218",
+      "fundingRatePercentage": "0.000595",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796385600,
+      "symbol": "ANT",
+      "fundingPayment": "0.001218",
+      "fundingRatePercentage": "0.000595",
+      "positionSize": "-1.74",
+      "positionSide": "Short"
+    },
+    {
+      "timestamp": 1796371200,
+      "symbol": "ZEC",
+      "fundingPayment": "-0.010374",
+      "fundingRatePercentage": "0.001257",
+      "positionSize": "0.91",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796367600,
+      "symbol": "ZEC",
+      "fundingPayment": "-0.010283",
+      "fundingRatePercentage": "0.001244",
+      "positionSize": "0.91",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796364000,
+      "symbol": "ZEC",
+      "fundingPayment": "-0.010192",
+      "fundingRatePercentage": "0.001252",
+      "positionSize": "0.91",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796360400,
+      "symbol": "ZEC",
+      "fundingPayment": "-0.010374",
+      "fundingRatePercentage": "0.001252",
+      "positionSize": "0.91",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796356800,
+      "symbol": "ZEC",
+      "fundingPayment": "-0.010374",
+      "fundingRatePercentage": "0.001248",
+      "positionSize": "0.91",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796353200,
+      "symbol": "ZEC",
+      "fundingPayment": "-0.010556",
+      "fundingRatePercentage": "0.001244",
+      "positionSize": "0.91",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796349600,
+      "symbol": "ZEC",
+      "fundingPayment": "-0.010829",
+      "fundingRatePercentage": "0.001250",
+      "positionSize": "0.91",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796346000,
+      "symbol": "ZEC",
+      "fundingPayment": "-0.010829",
+      "fundingRatePercentage": "0.001255",
+      "positionSize": "0.91",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796342400,
+      "symbol": "ZEC",
+      "fundingPayment": "-0.010738",
+      "fundingRatePercentage": "0.001250",
+      "positionSize": "0.91",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796338800,
+      "symbol": "ZEC",
+      "fundingPayment": "-0.010920",
+      "fundingRatePercentage": "0.001250",
+      "positionSize": "0.91",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796335200,
+      "symbol": "ZEC",
+      "fundingPayment": "-0.006916",
+      "fundingRatePercentage": "0.000813",
+      "positionSize": "0.91",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796331600,
+      "symbol": "ZEC",
+      "fundingPayment": "-0.010647",
+      "fundingRatePercentage": "0.001259",
+      "positionSize": "0.91",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796328000,
+      "symbol": "ZEC",
+      "fundingPayment": "-0.010283",
+      "fundingRatePercentage": "0.001250",
+      "positionSize": "0.91",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796324400,
+      "symbol": "ZEC",
+      "fundingPayment": "-0.010465",
+      "fundingRatePercentage": "0.001247",
+      "positionSize": "0.91",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796320800,
+      "symbol": "ZEC",
+      "fundingPayment": "-0.010010",
+      "fundingRatePercentage": "0.001253",
+      "positionSize": "0.91",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796317200,
+      "symbol": "ZEC",
+      "fundingPayment": "-0.010010",
+      "fundingRatePercentage": "0.001236",
+      "positionSize": "0.91",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796313600,
+      "symbol": "ZEC",
+      "fundingPayment": "0.004095",
+      "fundingRatePercentage": "-0.000508",
+      "positionSize": "0.91",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1796310000,
+      "symbol": "ZEC",
+      "fundingPayment": "-0.006643",
+      "fundingRatePercentage": "0.000853",
+      "positionSize": "0.91",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1790344800,
+      "symbol": "ANSEM",
+      "fundingPayment": "-0.018270",
+      "fundingRatePercentage": "0.004258",
+      "positionSize": "2610",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1790298000,
+      "symbol": "SOL",
+      "fundingPayment": "-0.048575",
+      "fundingRatePercentage": "0.002128",
+      "positionSize": "19.43",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1790294400,
+      "symbol": "SOL",
+      "fundingPayment": "-0.058290",
+      "fundingRatePercentage": "0.002562",
+      "positionSize": "19.43",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1790290800,
+      "symbol": "SOL",
+      "fundingPayment": "-0.042746",
+      "fundingRatePercentage": "0.001886",
+      "positionSize": "19.43",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1790287200,
+      "symbol": "SOL",
+      "fundingPayment": "-0.056347",
+      "fundingRatePercentage": "0.002480",
+      "positionSize": "19.43",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1790283600,
+      "symbol": "SOL",
+      "fundingPayment": "-0.046632",
+      "fundingRatePercentage": "0.002053",
+      "positionSize": "19.43",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1790280000,
+      "symbol": "SOL",
+      "fundingPayment": "-0.050518",
+      "fundingRatePercentage": "0.002215",
+      "positionSize": "19.43",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1790276400,
+      "symbol": "SOL",
+      "fundingPayment": "-0.056347",
+      "fundingRatePercentage": "0.002469",
+      "positionSize": "19.43",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1790272800,
+      "symbol": "SOL",
+      "fundingPayment": "-0.046632",
+      "fundingRatePercentage": "0.002054",
+      "positionSize": "19.43",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1790269200,
+      "symbol": "SOL",
+      "fundingPayment": "-0.056347",
+      "fundingRatePercentage": "0.002476",
+      "positionSize": "19.43",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1790265600,
+      "symbol": "SOL",
+      "fundingPayment": "-0.071891",
+      "fundingRatePercentage": "0.003179",
+      "positionSize": "19.43",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1790262000,
+      "symbol": "SOL",
+      "fundingPayment": "-0.073834",
+      "fundingRatePercentage": "0.003313",
+      "positionSize": "19.43",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1790258400,
+      "symbol": "SOL",
+      "fundingPayment": "-0.079663",
+      "fundingRatePercentage": "0.003563",
+      "positionSize": "19.43",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1790254800,
+      "symbol": "SOL",
+      "fundingPayment": "-0.071891",
+      "fundingRatePercentage": "0.003248",
+      "positionSize": "19.43",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1790251200,
+      "symbol": "SOL",
+      "fundingPayment": "-0.060233",
+      "fundingRatePercentage": "0.002733",
+      "positionSize": "19.43",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1790247600,
+      "symbol": "SOL",
+      "fundingPayment": "-0.058290",
+      "fundingRatePercentage": "0.002644",
+      "positionSize": "19.43",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1790244000,
+      "symbol": "SOL",
+      "fundingPayment": "-0.060233",
+      "fundingRatePercentage": "0.002738",
+      "positionSize": "19.43",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1790240400,
+      "symbol": "SOL",
+      "fundingPayment": "-0.046632",
+      "fundingRatePercentage": "0.002102",
+      "positionSize": "19.43",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1790236800,
+      "symbol": "SOL",
+      "fundingPayment": "-0.046632",
+      "fundingRatePercentage": "0.002076",
+      "positionSize": "19.43",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1790190000,
+      "symbol": "SOL",
+      "fundingPayment": "-0.036244",
+      "fundingRatePercentage": "0.001487",
+      "positionSize": "21.32",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1788930000,
+      "symbol": "SOL",
+      "fundingPayment": "-0.001541",
+      "fundingRatePercentage": "0.002201",
+      "positionSize": "0.67",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1787817600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.071001",
+      "fundingRatePercentage": "0.001858",
+      "positionSize": "0.0483",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1787814000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.183600",
+      "fundingRatePercentage": "0.001902",
+      "positionSize": "0.1224",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1787810400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.169469",
+      "fundingRatePercentage": "0.001735",
+      "positionSize": "0.1237",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1787806800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.169469",
+      "fundingRatePercentage": "0.001738",
+      "positionSize": "0.1237",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1787803200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.169469",
+      "fundingRatePercentage": "0.001737",
+      "positionSize": "0.1237",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1787799600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.149677",
+      "fundingRatePercentage": "0.001536",
+      "positionSize": "0.1237",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1787796000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.145966",
+      "fundingRatePercentage": "0.001495",
+      "positionSize": "0.1237",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1787792400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.134833",
+      "fundingRatePercentage": "0.001385",
+      "positionSize": "0.1237",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1787788800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.133596",
+      "fundingRatePercentage": "0.001366",
+      "positionSize": "0.1237",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1787785200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.097723",
+      "fundingRatePercentage": "0.001004",
+      "positionSize": "0.1237",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1787781600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.044424",
+      "fundingRatePercentage": "0.000457",
+      "positionSize": "0.1234",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786636800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000255",
+      "fundingRatePercentage": "0.000237",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786633200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001377",
+      "fundingRatePercentage": "0.001269",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786629600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000986",
+      "fundingRatePercentage": "0.000910",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786626000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001394",
+      "fundingRatePercentage": "0.001287",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786622400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001921",
+      "fundingRatePercentage": "0.001779",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786618800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001598",
+      "fundingRatePercentage": "0.001476",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786615200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001785",
+      "fundingRatePercentage": "0.001646",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786611600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000680",
+      "fundingRatePercentage": "0.000627",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786608000,
+      "symbol": "BTC",
+      "fundingPayment": "0.000034",
+      "fundingRatePercentage": "-0.000031",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786604400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000170",
+      "fundingRatePercentage": "0.000156",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786600800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000731",
+      "fundingRatePercentage": "0.000673",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786597200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001411",
+      "fundingRatePercentage": "0.001303",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786593600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001598",
+      "fundingRatePercentage": "0.001476",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786590000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001649",
+      "fundingRatePercentage": "0.001526",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786586400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001819",
+      "fundingRatePercentage": "0.001686",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786582800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001785",
+      "fundingRatePercentage": "0.001651",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786579200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001717",
+      "fundingRatePercentage": "0.001590",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786575600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001564",
+      "fundingRatePercentage": "0.001450",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786572000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001394",
+      "fundingRatePercentage": "0.001292",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786568400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001700",
+      "fundingRatePercentage": "0.001572",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786564800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002074",
+      "fundingRatePercentage": "0.001923",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786561200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002329",
+      "fundingRatePercentage": "0.002160",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786557600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002091",
+      "fundingRatePercentage": "0.001937",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786554000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002346",
+      "fundingRatePercentage": "0.002172",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786550400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002635",
+      "fundingRatePercentage": "0.002442",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786546800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002397",
+      "fundingRatePercentage": "0.002224",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786543200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001394",
+      "fundingRatePercentage": "0.001284",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786539600,
+      "symbol": "BTC",
+      "fundingPayment": "0.000544",
+      "fundingRatePercentage": "-0.000499",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786536000,
+      "symbol": "BTC",
+      "fundingPayment": "0.001428",
+      "fundingRatePercentage": "-0.001308",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786532400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000323",
+      "fundingRatePercentage": "0.000296",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786528800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001598",
+      "fundingRatePercentage": "0.001466",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786525200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001581",
+      "fundingRatePercentage": "0.001457",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786521600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001972",
+      "fundingRatePercentage": "0.001817",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786518000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002125",
+      "fundingRatePercentage": "0.001961",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786514400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001768",
+      "fundingRatePercentage": "0.001628",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786510800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001836",
+      "fundingRatePercentage": "0.001693",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786507200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001921",
+      "fundingRatePercentage": "0.001772",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786503600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002176",
+      "fundingRatePercentage": "0.002007",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786500000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002567",
+      "fundingRatePercentage": "0.002365",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786496400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.003009",
+      "fundingRatePercentage": "0.002775",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786492800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002431",
+      "fundingRatePercentage": "0.002247",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786489200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002482",
+      "fundingRatePercentage": "0.002292",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786485600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002499",
+      "fundingRatePercentage": "0.002308",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786482000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002822",
+      "fundingRatePercentage": "0.002603",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786478400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002771",
+      "fundingRatePercentage": "0.002563",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786474800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002720",
+      "fundingRatePercentage": "0.002523",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786471200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002856",
+      "fundingRatePercentage": "0.002640",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786467600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002142",
+      "fundingRatePercentage": "0.001983",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786464000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001139",
+      "fundingRatePercentage": "0.001053",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786460400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000918",
+      "fundingRatePercentage": "0.000847",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786456800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000935",
+      "fundingRatePercentage": "0.000856",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786453200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000476",
+      "fundingRatePercentage": "0.000435",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786449600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000714",
+      "fundingRatePercentage": "0.000652",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786446000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001275",
+      "fundingRatePercentage": "0.001168",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786442400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000493",
+      "fundingRatePercentage": "0.000451",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786438800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000357",
+      "fundingRatePercentage": "0.000327",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786435200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001139",
+      "fundingRatePercentage": "0.001046",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786431600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000867",
+      "fundingRatePercentage": "0.000797",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786428000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001360",
+      "fundingRatePercentage": "0.001250",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786424400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001360",
+      "fundingRatePercentage": "0.001249",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786420800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001292",
+      "fundingRatePercentage": "0.001185",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786417200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001156",
+      "fundingRatePercentage": "0.001061",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786413600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001309",
+      "fundingRatePercentage": "0.001202",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786410000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001428",
+      "fundingRatePercentage": "0.001311",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786406400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000901",
+      "fundingRatePercentage": "0.000828",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1786402800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000816",
+      "fundingRatePercentage": "0.000750",
+      "positionSize": "0.0017",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780506000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000100",
+      "fundingRatePercentage": "0.000076",
+      "positionSize": "0.002",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780502400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000400",
+      "fundingRatePercentage": "0.000303",
+      "positionSize": "0.002",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780498800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001340",
+      "fundingRatePercentage": "0.001002",
+      "positionSize": "0.002",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780495200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001320",
+      "fundingRatePercentage": "0.000986",
+      "positionSize": "0.002",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780491600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001400",
+      "fundingRatePercentage": "0.001043",
+      "positionSize": "0.002",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780488000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001100",
+      "fundingRatePercentage": "0.000820",
+      "positionSize": "0.002",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780484400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001120",
+      "fundingRatePercentage": "0.000832",
+      "positionSize": "0.002",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780480800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001020",
+      "fundingRatePercentage": "0.000760",
+      "positionSize": "0.002",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780477200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000740",
+      "fundingRatePercentage": "0.000552",
+      "positionSize": "0.002",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780473600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000860",
+      "fundingRatePercentage": "0.000640",
+      "positionSize": "0.002",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780470000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001040",
+      "fundingRatePercentage": "0.000776",
+      "positionSize": "0.002",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780466400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001300",
+      "fundingRatePercentage": "0.000965",
+      "positionSize": "0.002",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780462800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001680",
+      "fundingRatePercentage": "0.001264",
+      "positionSize": "0.002",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780459200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001000",
+      "fundingRatePercentage": "0.000759",
+      "positionSize": "0.002",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780455600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002460",
+      "fundingRatePercentage": "0.001231",
+      "positionSize": "0.003",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780452000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002340",
+      "fundingRatePercentage": "0.001165",
+      "positionSize": "0.003",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780448400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001710",
+      "fundingRatePercentage": "0.000851",
+      "positionSize": "0.003",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780444800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001710",
+      "fundingRatePercentage": "0.000854",
+      "positionSize": "0.003",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780441200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001320",
+      "fundingRatePercentage": "0.000663",
+      "positionSize": "0.003",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780437600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001200",
+      "fundingRatePercentage": "0.000592",
+      "positionSize": "0.003",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780434000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001140",
+      "fundingRatePercentage": "0.000562",
+      "positionSize": "0.003",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780430400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000630",
+      "fundingRatePercentage": "0.000312",
+      "positionSize": "0.003",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780426800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000528",
+      "fundingRatePercentage": "0.000178",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780423200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000132",
+      "fundingRatePercentage": "0.000044",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780419600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001452",
+      "fundingRatePercentage": "0.000490",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780416000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.003168",
+      "fundingRatePercentage": "0.001069",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780412400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.004312",
+      "fundingRatePercentage": "0.001440",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780408800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.005588",
+      "fundingRatePercentage": "0.001845",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780405200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.005016",
+      "fundingRatePercentage": "0.001651",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780401600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.004972",
+      "fundingRatePercentage": "0.001626",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780398000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.004532",
+      "fundingRatePercentage": "0.001478",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780394400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.004840",
+      "fundingRatePercentage": "0.001584",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780390800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.004664",
+      "fundingRatePercentage": "0.001518",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780387200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.003740",
+      "fundingRatePercentage": "0.001212",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780383600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.004048",
+      "fundingRatePercentage": "0.001312",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780380000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.005016",
+      "fundingRatePercentage": "0.001622",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780376400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.005632",
+      "fundingRatePercentage": "0.001807",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780372800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.005896",
+      "fundingRatePercentage": "0.001888",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780369200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.005280",
+      "fundingRatePercentage": "0.001694",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780365600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.005896",
+      "fundingRatePercentage": "0.001896",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780362000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.006556",
+      "fundingRatePercentage": "0.002089",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780358400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.005280",
+      "fundingRatePercentage": "0.001680",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780354800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.005500",
+      "fundingRatePercentage": "0.001750",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780351200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.004884",
+      "fundingRatePercentage": "0.001562",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780347600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.004444",
+      "fundingRatePercentage": "0.001413",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780344000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.005896",
+      "fundingRatePercentage": "0.001871",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780340400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.005764",
+      "fundingRatePercentage": "0.001832",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780336800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.005060",
+      "fundingRatePercentage": "0.001604",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780333200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.004840",
+      "fundingRatePercentage": "0.001536",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780329600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.004796",
+      "fundingRatePercentage": "0.001532",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780326000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.005940",
+      "fundingRatePercentage": "0.001886",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780322400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.005412",
+      "fundingRatePercentage": "0.001715",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780318800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.005896",
+      "fundingRatePercentage": "0.001854",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780315200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.005808",
+      "fundingRatePercentage": "0.001821",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780311600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.005764",
+      "fundingRatePercentage": "0.001800",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780308000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.005632",
+      "fundingRatePercentage": "0.001756",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780304400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.005280",
+      "fundingRatePercentage": "0.001645",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780300800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.004796",
+      "fundingRatePercentage": "0.001497",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780297200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.004840",
+      "fundingRatePercentage": "0.001503",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780293600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.003960",
+      "fundingRatePercentage": "0.001227",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780290000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002552",
+      "fundingRatePercentage": "0.000789",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780286400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.004972",
+      "fundingRatePercentage": "0.001531",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780282800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.004752",
+      "fundingRatePercentage": "0.001463",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780279200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.003476",
+      "fundingRatePercentage": "0.001078",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780275600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.003960",
+      "fundingRatePercentage": "0.001218",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780272000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002420",
+      "fundingRatePercentage": "0.000746",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780268400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.004136",
+      "fundingRatePercentage": "0.001271",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780264800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.004752",
+      "fundingRatePercentage": "0.001461",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780261200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.004620",
+      "fundingRatePercentage": "0.001423",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780257600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.004796",
+      "fundingRatePercentage": "0.001481",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780254000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.003300",
+      "fundingRatePercentage": "0.001019",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780250400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002420",
+      "fundingRatePercentage": "0.000746",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780246800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002200",
+      "fundingRatePercentage": "0.000680",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780243200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002068",
+      "fundingRatePercentage": "0.000638",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780239600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001452",
+      "fundingRatePercentage": "0.000448",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780236000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002508",
+      "fundingRatePercentage": "0.000771",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780232400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001848",
+      "fundingRatePercentage": "0.000568",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780228800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000088",
+      "fundingRatePercentage": "0.000027",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780221600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000572",
+      "fundingRatePercentage": "0.000176",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780218000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001276",
+      "fundingRatePercentage": "0.000392",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780214400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000440",
+      "fundingRatePercentage": "0.000135",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780210800,
+      "symbol": "BTC",
+      "fundingPayment": "0.000308",
+      "fundingRatePercentage": "-0.000095",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780207200,
+      "symbol": "BTC",
+      "fundingPayment": "0.000528",
+      "fundingRatePercentage": "-0.000162",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780203600,
+      "symbol": "BTC",
+      "fundingPayment": "0.000968",
+      "fundingRatePercentage": "-0.000297",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780200000,
+      "symbol": "BTC",
+      "fundingPayment": "0.001188",
+      "fundingRatePercentage": "-0.000364",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780196400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000264",
+      "fundingRatePercentage": "0.000081",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780192800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000440",
+      "fundingRatePercentage": "0.000135",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780189200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000748",
+      "fundingRatePercentage": "0.000230",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780185600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001188",
+      "fundingRatePercentage": "0.000365",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780182000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001100",
+      "fundingRatePercentage": "0.000338",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780178400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001760",
+      "fundingRatePercentage": "0.000541",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780174800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000088",
+      "fundingRatePercentage": "0.000027",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780171200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000308",
+      "fundingRatePercentage": "0.000095",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780167600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002728",
+      "fundingRatePercentage": "0.000837",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780164000,
+      "symbol": "BTC",
+      "fundingPayment": "0.000484",
+      "fundingRatePercentage": "-0.000149",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780160400,
+      "symbol": "BTC",
+      "fundingPayment": "0.000660",
+      "fundingRatePercentage": "-0.000203",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780156800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001540",
+      "fundingRatePercentage": "0.000473",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780153200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001848",
+      "fundingRatePercentage": "0.000568",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780149600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001848",
+      "fundingRatePercentage": "0.000569",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780146000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001848",
+      "fundingRatePercentage": "0.000570",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780142400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.003212",
+      "fundingRatePercentage": "0.000992",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780138800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002552",
+      "fundingRatePercentage": "0.000787",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780135200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002596",
+      "fundingRatePercentage": "0.000801",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780131600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002728",
+      "fundingRatePercentage": "0.000843",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780128000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002816",
+      "fundingRatePercentage": "0.000870",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780124400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.003212",
+      "fundingRatePercentage": "0.000992",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780120800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.003740",
+      "fundingRatePercentage": "0.001155",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780117200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.003168",
+      "fundingRatePercentage": "0.000981",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780113600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001672",
+      "fundingRatePercentage": "0.000517",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780110000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000792",
+      "fundingRatePercentage": "0.000244",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780106400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000308",
+      "fundingRatePercentage": "0.000095",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780102800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000044",
+      "fundingRatePercentage": "0.000014",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780099200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000660",
+      "fundingRatePercentage": "0.000204",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780095600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001672",
+      "fundingRatePercentage": "0.000517",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780092000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002024",
+      "fundingRatePercentage": "0.000626",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780088400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002068",
+      "fundingRatePercentage": "0.000638",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780084800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001628",
+      "fundingRatePercentage": "0.000503",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780081200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001364",
+      "fundingRatePercentage": "0.000422",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780077600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000352",
+      "fundingRatePercentage": "0.000108",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780074000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001628",
+      "fundingRatePercentage": "0.000500",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780070400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.002244",
+      "fundingRatePercentage": "0.000691",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780066800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001892",
+      "fundingRatePercentage": "0.000588",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780063200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001936",
+      "fundingRatePercentage": "0.000602",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780059600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000616",
+      "fundingRatePercentage": "0.000191",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780056000,
+      "symbol": "BTC",
+      "fundingPayment": "0.001584",
+      "fundingRatePercentage": "-0.000490",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780052400,
+      "symbol": "BTC",
+      "fundingPayment": "0.001540",
+      "fundingRatePercentage": "-0.000475",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780048800,
+      "symbol": "BTC",
+      "fundingPayment": "0.001672",
+      "fundingRatePercentage": "-0.000515",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780045200,
+      "symbol": "BTC",
+      "fundingPayment": "0.001936",
+      "fundingRatePercentage": "-0.000597",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780041600,
+      "symbol": "BTC",
+      "fundingPayment": "0.002244",
+      "fundingRatePercentage": "-0.000694",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780038000,
+      "symbol": "BTC",
+      "fundingPayment": "0.002068",
+      "fundingRatePercentage": "-0.000637",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780034400,
+      "symbol": "BTC",
+      "fundingPayment": "0.001628",
+      "fundingRatePercentage": "-0.000502",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780030800,
+      "symbol": "BTC",
+      "fundingPayment": "0.001100",
+      "fundingRatePercentage": "-0.000340",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780027200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000660",
+      "fundingRatePercentage": "0.000205",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780023600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000616",
+      "fundingRatePercentage": "0.000191",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780020000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000880",
+      "fundingRatePercentage": "0.000272",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780016400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.001188",
+      "fundingRatePercentage": "0.000366",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780012800,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000660",
+      "fundingRatePercentage": "0.000204",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780009200,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000704",
+      "fundingRatePercentage": "0.000218",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780005600,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000792",
+      "fundingRatePercentage": "0.000244",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1780002000,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000352",
+      "fundingRatePercentage": "0.000109",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779998400,
+      "symbol": "BTC",
+      "fundingPayment": "-0.000176",
+      "fundingRatePercentage": "0.000054",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779994800,
+      "symbol": "BTC",
+      "fundingPayment": "0.000088",
+      "fundingRatePercentage": "-0.000027",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779991200,
+      "symbol": "BTC",
+      "fundingPayment": "0.000044",
+      "fundingRatePercentage": "-0.000014",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779987600,
+      "symbol": "BTC",
+      "fundingPayment": "0.000176",
+      "fundingRatePercentage": "-0.000054",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779984000,
+      "symbol": "BTC",
+      "fundingPayment": "0.000220",
+      "fundingRatePercentage": "-0.000069",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779980400,
+      "symbol": "BTC",
+      "fundingPayment": "0.001232",
+      "fundingRatePercentage": "-0.000383",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779976800,
+      "symbol": "BTC",
+      "fundingPayment": "0.001144",
+      "fundingRatePercentage": "-0.000356",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779973200,
+      "symbol": "BTC",
+      "fundingPayment": "0.000968",
+      "fundingRatePercentage": "-0.000299",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779969600,
+      "symbol": "BTC",
+      "fundingPayment": "0.000660",
+      "fundingRatePercentage": "-0.000204",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779966000,
+      "symbol": "BTC",
+      "fundingPayment": "0.001056",
+      "fundingRatePercentage": "-0.000327",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779962400,
+      "symbol": "BTC",
+      "fundingPayment": "0.001540",
+      "fundingRatePercentage": "-0.000476",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779958800,
+      "symbol": "BTC",
+      "fundingPayment": "0.001496",
+      "fundingRatePercentage": "-0.000464",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779955200,
+      "symbol": "BTC",
+      "fundingPayment": "0.002508",
+      "fundingRatePercentage": "-0.000776",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779951600,
+      "symbol": "BTC",
+      "fundingPayment": "0.002332",
+      "fundingRatePercentage": "-0.000724",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779948000,
+      "symbol": "BTC",
+      "fundingPayment": "0.002816",
+      "fundingRatePercentage": "-0.000877",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779944400,
+      "symbol": "BTC",
+      "fundingPayment": "0.002640",
+      "fundingRatePercentage": "-0.000820",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779940800,
+      "symbol": "BTC",
+      "fundingPayment": "0.002596",
+      "fundingRatePercentage": "-0.000805",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779937200,
+      "symbol": "BTC",
+      "fundingPayment": "0.003300",
+      "fundingRatePercentage": "-0.001010",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779933600,
+      "symbol": "BTC",
+      "fundingPayment": "0.002464",
+      "fundingRatePercentage": "-0.000753",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779930000,
+      "symbol": "BTC",
+      "fundingPayment": "0.001188",
+      "fundingRatePercentage": "-0.000362",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779926400,
+      "symbol": "BTC",
+      "fundingPayment": "0.002728",
+      "fundingRatePercentage": "-0.000833",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779922800,
+      "symbol": "BTC",
+      "fundingPayment": "0.004268",
+      "fundingRatePercentage": "-0.001304",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779919200,
+      "symbol": "BTC",
+      "fundingPayment": "0.004444",
+      "fundingRatePercentage": "-0.001357",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779915600,
+      "symbol": "BTC",
+      "fundingPayment": "0.004312",
+      "fundingRatePercentage": "-0.001302",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779912000,
+      "symbol": "BTC",
+      "fundingPayment": "0.004004",
+      "fundingRatePercentage": "-0.001213",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779908400,
+      "symbol": "BTC",
+      "fundingPayment": "0.003960",
+      "fundingRatePercentage": "-0.001200",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779904800,
+      "symbol": "BTC",
+      "fundingPayment": "0.004268",
+      "fundingRatePercentage": "-0.001296",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779901200,
+      "symbol": "BTC",
+      "fundingPayment": "0.004972",
+      "fundingRatePercentage": "-0.001501",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779897600,
+      "symbol": "BTC",
+      "fundingPayment": "0.005148",
+      "fundingRatePercentage": "-0.001554",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779894000,
+      "symbol": "BTC",
+      "fundingPayment": "0.004488",
+      "fundingRatePercentage": "-0.001360",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779890400,
+      "symbol": "BTC",
+      "fundingPayment": "0.004180",
+      "fundingRatePercentage": "-0.001266",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779886800,
+      "symbol": "BTC",
+      "fundingPayment": "0.005412",
+      "fundingRatePercentage": "-0.001626",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779883200,
+      "symbol": "BTC",
+      "fundingPayment": "0.006116",
+      "fundingRatePercentage": "-0.001835",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779879600,
+      "symbol": "BTC",
+      "fundingPayment": "0.006732",
+      "fundingRatePercentage": "-0.002017",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779876000,
+      "symbol": "BTC",
+      "fundingPayment": "0.006644",
+      "fundingRatePercentage": "-0.001990",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779872400,
+      "symbol": "BTC",
+      "fundingPayment": "0.006996",
+      "fundingRatePercentage": "-0.002096",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779868800,
+      "symbol": "BTC",
+      "fundingPayment": "0.006776",
+      "fundingRatePercentage": "-0.002028",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779865200,
+      "symbol": "BTC",
+      "fundingPayment": "0.005940",
+      "fundingRatePercentage": "-0.001781",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779861600,
+      "symbol": "BTC",
+      "fundingPayment": "0.005324",
+      "fundingRatePercentage": "-0.001599",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779858000,
+      "symbol": "BTC",
+      "fundingPayment": "0.005632",
+      "fundingRatePercentage": "-0.001694",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779854400,
+      "symbol": "BTC",
+      "fundingPayment": "0.005896",
+      "fundingRatePercentage": "-0.001772",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779850800,
+      "symbol": "BTC",
+      "fundingPayment": "0.005368",
+      "fundingRatePercentage": "-0.001609",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779847200,
+      "symbol": "BTC",
+      "fundingPayment": "0.005632",
+      "fundingRatePercentage": "-0.001688",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779843600,
+      "symbol": "BTC",
+      "fundingPayment": "0.005588",
+      "fundingRatePercentage": "-0.001670",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779840000,
+      "symbol": "BTC",
+      "fundingPayment": "0.005896",
+      "fundingRatePercentage": "-0.001766",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779836400,
+      "symbol": "BTC",
+      "fundingPayment": "0.005280",
+      "fundingRatePercentage": "-0.001585",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779832800,
+      "symbol": "BTC",
+      "fundingPayment": "0.004576",
+      "fundingRatePercentage": "-0.001371",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779829200,
+      "symbol": "BTC",
+      "fundingPayment": "0.004092",
+      "fundingRatePercentage": "-0.001222",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779825600,
+      "symbol": "BTC",
+      "fundingPayment": "0.000882",
+      "fundingRatePercentage": "-0.000829",
+      "positionSize": "0.0014",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779822000,
+      "symbol": "BTC",
+      "fundingPayment": "0.002376",
+      "fundingRatePercentage": "-0.000712",
+      "positionSize": "0.0044",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779818400,
+      "symbol": "SOL",
+      "fundingPayment": "-0.000231",
+      "fundingRatePercentage": "0.003945",
+      "positionSize": "0.07",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779814800,
+      "symbol": "SOL",
+      "fundingPayment": "-0.000210",
+      "fundingRatePercentage": "0.003558",
+      "positionSize": "0.07",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779811200,
+      "symbol": "BTC",
+      "fundingPayment": "0.001530",
+      "fundingRatePercentage": "-0.001334",
+      "positionSize": "0.0015",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779807600,
+      "symbol": "BTC",
+      "fundingPayment": "0.002115",
+      "fundingRatePercentage": "-0.001834",
+      "positionSize": "0.0015",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779796800,
+      "symbol": "BTC",
+      "fundingPayment": "0.000177",
+      "fundingRatePercentage": "-0.002294",
+      "positionSize": "0.0001",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779793200,
+      "symbol": "BTC",
+      "fundingPayment": "0.000148",
+      "fundingRatePercentage": "-0.001912",
+      "positionSize": "0.0001",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779789600,
+      "symbol": "BTC",
+      "fundingPayment": "0.001476",
+      "fundingRatePercentage": "-0.002140",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779789600,
+      "symbol": "SOL",
+      "fundingPayment": "-0.021000",
+      "fundingRatePercentage": "0.002484",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779786000,
+      "symbol": "BTC",
+      "fundingPayment": "0.001548",
+      "fundingRatePercentage": "-0.002243",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779786000,
+      "symbol": "SOL",
+      "fundingPayment": "-0.023000",
+      "fundingRatePercentage": "0.002722",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779782400,
+      "symbol": "BTC",
+      "fundingPayment": "0.001512",
+      "fundingRatePercentage": "-0.002191",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779782400,
+      "symbol": "SOL",
+      "fundingPayment": "-0.023000",
+      "fundingRatePercentage": "0.002725",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779778800,
+      "symbol": "BTC",
+      "fundingPayment": "0.001458",
+      "fundingRatePercentage": "-0.002108",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779778800,
+      "symbol": "SOL",
+      "fundingPayment": "-0.025000",
+      "fundingRatePercentage": "0.002953",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779775200,
+      "symbol": "BTC",
+      "fundingPayment": "0.001368",
+      "fundingRatePercentage": "-0.001977",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779775200,
+      "symbol": "SOL",
+      "fundingPayment": "-0.021000",
+      "fundingRatePercentage": "0.002479",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779771600,
+      "symbol": "BTC",
+      "fundingPayment": "0.001350",
+      "fundingRatePercentage": "-0.001955",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779771600,
+      "symbol": "SOL",
+      "fundingPayment": "-0.016000",
+      "fundingRatePercentage": "0.001896",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779768000,
+      "symbol": "BTC",
+      "fundingPayment": "0.001242",
+      "fundingRatePercentage": "-0.001801",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779768000,
+      "symbol": "SOL",
+      "fundingPayment": "-0.016000",
+      "fundingRatePercentage": "0.001899",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779764400,
+      "symbol": "BTC",
+      "fundingPayment": "0.001269",
+      "fundingRatePercentage": "-0.001840",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779764400,
+      "symbol": "SOL",
+      "fundingPayment": "-0.013000",
+      "fundingRatePercentage": "0.001547",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779760800,
+      "symbol": "BTC",
+      "fundingPayment": "0.001278",
+      "fundingRatePercentage": "-0.001851",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779760800,
+      "symbol": "SOL",
+      "fundingPayment": "-0.012000",
+      "fundingRatePercentage": "0.001426",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779757200,
+      "symbol": "BTC",
+      "fundingPayment": "0.001386",
+      "fundingRatePercentage": "-0.002006",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779757200,
+      "symbol": "SOL",
+      "fundingPayment": "-0.013000",
+      "fundingRatePercentage": "0.001540",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779753600,
+      "symbol": "BTC",
+      "fundingPayment": "0.001458",
+      "fundingRatePercentage": "-0.002096",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779753600,
+      "symbol": "SOL",
+      "fundingPayment": "-0.015000",
+      "fundingRatePercentage": "0.001763",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779750000,
+      "symbol": "BTC",
+      "fundingPayment": "0.001413",
+      "fundingRatePercentage": "-0.002037",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779750000,
+      "symbol": "SOL",
+      "fundingPayment": "-0.016000",
+      "fundingRatePercentage": "0.001886",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779746400,
+      "symbol": "BTC",
+      "fundingPayment": "0.001656",
+      "fundingRatePercentage": "-0.002380",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779746400,
+      "symbol": "SOL",
+      "fundingPayment": "-0.016000",
+      "fundingRatePercentage": "0.001873",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779742800,
+      "symbol": "BTC",
+      "fundingPayment": "0.001440",
+      "fundingRatePercentage": "-0.002072",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779742800,
+      "symbol": "SOL",
+      "fundingPayment": "-0.016000",
+      "fundingRatePercentage": "0.001873",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779739200,
+      "symbol": "BTC",
+      "fundingPayment": "0.001485",
+      "fundingRatePercentage": "-0.002132",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779739200,
+      "symbol": "SOL",
+      "fundingPayment": "-0.016000",
+      "fundingRatePercentage": "0.001867",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779735600,
+      "symbol": "BTC",
+      "fundingPayment": "0.001539",
+      "fundingRatePercentage": "-0.002206",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779735600,
+      "symbol": "SOL",
+      "fundingPayment": "-0.017000",
+      "fundingRatePercentage": "0.001978",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779732000,
+      "symbol": "BTC",
+      "fundingPayment": "0.001629",
+      "fundingRatePercentage": "-0.002335",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779732000,
+      "symbol": "SOL",
+      "fundingPayment": "-0.016000",
+      "fundingRatePercentage": "0.001857",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779728400,
+      "symbol": "BTC",
+      "fundingPayment": "0.001683",
+      "fundingRatePercentage": "-0.002407",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779728400,
+      "symbol": "SOL",
+      "fundingPayment": "-0.015000",
+      "fundingRatePercentage": "0.001738",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779724800,
+      "symbol": "BTC",
+      "fundingPayment": "0.001557",
+      "fundingRatePercentage": "-0.002230",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779724800,
+      "symbol": "SOL",
+      "fundingPayment": "-0.015000",
+      "fundingRatePercentage": "0.001739",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779721200,
+      "symbol": "BTC",
+      "fundingPayment": "0.001584",
+      "fundingRatePercentage": "-0.002266",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779721200,
+      "symbol": "SOL",
+      "fundingPayment": "-0.016000",
+      "fundingRatePercentage": "0.001854",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779717600,
+      "symbol": "BTC",
+      "fundingPayment": "0.001530",
+      "fundingRatePercentage": "-0.002199",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779717600,
+      "symbol": "SOL",
+      "fundingPayment": "-0.021000",
+      "fundingRatePercentage": "0.002440",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779714000,
+      "symbol": "BTC",
+      "fundingPayment": "0.001557",
+      "fundingRatePercentage": "-0.002238",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779714000,
+      "symbol": "SOL",
+      "fundingPayment": "-0.020000",
+      "fundingRatePercentage": "0.002328",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779710400,
+      "symbol": "BTC",
+      "fundingPayment": "0.001602",
+      "fundingRatePercentage": "-0.002302",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779710400,
+      "symbol": "SOL",
+      "fundingPayment": "-0.019000",
+      "fundingRatePercentage": "0.002214",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779706800,
+      "symbol": "BTC",
+      "fundingPayment": "0.001665",
+      "fundingRatePercentage": "-0.002387",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779706800,
+      "symbol": "SOL",
+      "fundingPayment": "-0.020000",
+      "fundingRatePercentage": "0.002323",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779703200,
+      "symbol": "BTC",
+      "fundingPayment": "0.001629",
+      "fundingRatePercentage": "-0.002334",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779703200,
+      "symbol": "SOL",
+      "fundingPayment": "-0.019000",
+      "fundingRatePercentage": "0.002211",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779699600,
+      "symbol": "BTC",
+      "fundingPayment": "0.001467",
+      "fundingRatePercentage": "-0.002106",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779699600,
+      "symbol": "SOL",
+      "fundingPayment": "-0.017000",
+      "fundingRatePercentage": "0.001975",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779696000,
+      "symbol": "BTC",
+      "fundingPayment": "0.001530",
+      "fundingRatePercentage": "-0.002197",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779696000,
+      "symbol": "SOL",
+      "fundingPayment": "-0.018000",
+      "fundingRatePercentage": "0.002093",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779692400,
+      "symbol": "BTC",
+      "fundingPayment": "0.001602",
+      "fundingRatePercentage": "-0.002300",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779692400,
+      "symbol": "SOL",
+      "fundingPayment": "-0.016000",
+      "fundingRatePercentage": "0.001860",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779688800,
+      "symbol": "BTC",
+      "fundingPayment": "0.001503",
+      "fundingRatePercentage": "-0.002158",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779688800,
+      "symbol": "SOL",
+      "fundingPayment": "-0.016000",
+      "fundingRatePercentage": "0.001860",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779685200,
+      "symbol": "BTC",
+      "fundingPayment": "0.001458",
+      "fundingRatePercentage": "-0.002094",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779685200,
+      "symbol": "SOL",
+      "fundingPayment": "-0.018000",
+      "fundingRatePercentage": "0.002096",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779681600,
+      "symbol": "BTC",
+      "fundingPayment": "0.001548",
+      "fundingRatePercentage": "-0.002234",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779681600,
+      "symbol": "SOL",
+      "fundingPayment": "-0.016000",
+      "fundingRatePercentage": "0.001883",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779678000,
+      "symbol": "BTC",
+      "fundingPayment": "0.001593",
+      "fundingRatePercentage": "-0.002297",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779678000,
+      "symbol": "SOL",
+      "fundingPayment": "-0.017000",
+      "fundingRatePercentage": "0.001997",
+      "positionSize": "10",
+      "positionSide": "Long"
+    },
+    {
+      "timestamp": 1779674400,
+      "symbol": "BTC",
+      "fundingPayment": "0.001602",
+      "fundingRatePercentage": "-0.002315",
+      "positionSize": "0.0009",
+      "positionSide": "Long"
+    }
+  ],
+  "prevCursor": "eyJkaXIiOiJuZXdlciIsInRzX21pbGxpcyI6MTc5NjY1MjAwMDAwMCwibWFya2V0X2lkIjoyMzQ2NCwic2xvdCI6NDc4NjEyNjQzLCJzbG90X2luZGV4IjoyMTIsImluc3RydWN0aW9uX2luZGV4IjowLCJzeW1ib2wiOiJBTlQifQ",
+  "nextCursor": "eyJkaXIiOiJvbGRlciIsInRzX21pbGxpcyI6MTc3OTY3NDQwMDAwMCwibWFya2V0X2lkIjoyLCJzbG90Ijo0MjE5NzM0NTEsInNsb3RfaW5kZXgiOjE0NzUsImluc3RydWN0aW9uX2luZGV4IjowLCJzeW1ib2wiOiJCVEMifQ",
+  "hasMore": true
+}

@@ -1,0 +1,172 @@
+// Domain types shared by every layer. Raw Phoenix API shapes never leave
+// src/data/; everything else works with these plain-number types.
+// Changing this file changes the contract between agents: coordinate first.
+
+/** Phoenix risk tiers, healthiest first. Index order is meaningful. */
+export const RISK_TIERS = [
+  "safe", // effective collateral >= initial margin
+  "atRisk", // cancel margin < EC < initial margin
+  "cancellable", // maintenance < EC <= cancel margin; risk-increasing orders can be cancelled
+  "liquidatable", // EC < maintenance margin; market liquidation
+  "backstopLiquidatable", // EC < backstop threshold
+  "highRisk", // EC < high-risk threshold; ADL eligible
+] as const;
+export type RiskTier = (typeof RISK_TIERS)[number];
+
+export type RiskState = "healthy" | "unhealthy" | "underwater" | "zeroCollateralNoPositions";
+
+export type Side = "long" | "short";
+
+/** One open perp position. USD amounts and prices are plain numbers. */
+export interface Position {
+  symbol: string;
+  side: Side;
+  /** Base units, always > 0. */
+  size: number;
+  entryPrice: number;
+  markPrice: number;
+  /** size * markPrice, always >= 0. */
+  notionalUsd: number;
+  unrealizedPnlUsd: number;
+  initialMarginUsd: number;
+  maintenanceMarginUsd: number;
+  /** Phoenix's own estimate; null when the API gives none. */
+  liquidationPrice: number | null;
+}
+
+/** Subaccount 0 is cross margin; indexes > 0 are isolated. */
+export interface Subaccount {
+  index: number;
+  collateralUsd: number;
+  effectiveCollateralUsd: number;
+  initialMarginUsd: number;
+  cancelMarginUsd: number;
+  maintenanceMarginUsd: number;
+  unrealizedPnlUsd: number;
+  unsettledFundingUsd: number;
+  riskState: RiskState;
+  riskTier: RiskTier;
+  positions: Position[];
+}
+
+export interface AccountSnapshot {
+  authority: string;
+  slot: number;
+  /** Unix ms when the snapshot was taken (replay: the replay clock). */
+  takenAt: number;
+  /** Only subaccounts with collateral or positions. */
+  subaccounts: Subaccount[];
+}
+
+export interface FundingPayment {
+  /** Unix ms. */
+  timestamp: number;
+  symbol: string;
+  /** > 0 received, < 0 paid. */
+  amountUsd: number;
+  /** Hourly funding rate in percent (0.0013 = 0.0013% per hour). Positive: longs pay shorts. */
+  ratePctHourly: number;
+  side: Side;
+  size: number;
+}
+
+export interface Candle {
+  /** Bar open time, unix ms. */
+  t: number;
+  o: number;
+  h: number;
+  l: number;
+  c: number;
+}
+
+export interface LiquidationEvent {
+  timestamp: number;
+  symbol: string;
+  /** "market_order" | "adl" | "backstop" */
+  kind: string;
+  /** e.g. "liquidatee", "backstop_liquidatee", "adl_closed_long" */
+  role: string;
+  signature: string;
+}
+
+// ---------------------------------------------------------------------------
+// Risk engine output (consumed by alerts, bot, Q&A, MCP)
+// ---------------------------------------------------------------------------
+
+/** Our own alert ladder, worst last. Combines Phoenix tier with distance metrics. */
+export const ALERT_LEVELS = ["ok", "watch", "warning", "danger", "critical"] as const;
+export type AlertLevel = (typeof ALERT_LEVELS)[number];
+
+export interface PositionRisk {
+  subaccountIndex: number;
+  symbol: string;
+  side: Side;
+  size: number;
+  entryPrice: number;
+  markPrice: number;
+  notionalUsd: number;
+  unrealizedPnlUsd: number;
+  liquidationPrice: number | null;
+  /** Adverse move to liquidation as a fraction of mark (0.08 = 8%). null without a liq price. */
+  distancePct: number | null;
+  /** Same distance in units of 24h realized volatility (sigma). null when vol is unknown. */
+  distanceSigma: number | null;
+  /** Realized 24h volatility used for distanceSigma, as a fraction (0.04 = 4%). */
+  vol24h: number | null;
+  level: AlertLevel;
+}
+
+export interface FundingSummary {
+  /** Net funding, > 0 received, < 0 paid. */
+  last24hUsd: number;
+  last7dUsd: number;
+  byMarket: { symbol: string; last24hUsd: number; last7dUsd: number }[];
+  /** Latest hourly payments extrapolated over 24h. */
+  projectedDailyUsd: number;
+  /** Days until projected funding alone eats the margin buffer. null when receiving funding or no positions. */
+  daysToEatBuffer: number | null;
+}
+
+export interface AccountRisk {
+  authority: string;
+  /** Unix ms of the underlying snapshot. */
+  at: number;
+  /** Worst Phoenix tier across subaccounts. */
+  riskTier: RiskTier;
+  /** Worst alert level across positions and tier. */
+  level: AlertLevel;
+  equityUsd: number;
+  maintenanceMarginUsd: number;
+  /** effective collateral - maintenance margin, summed over subaccounts. */
+  bufferUsd: number;
+  /** Sorted most at-risk first. */
+  positions: PositionRisk[];
+  funding: FundingSummary;
+}
+
+/** A hypothetical price move. pct is signed: -0.1 = price falls 10%. */
+export interface PriceShock {
+  symbol: string;
+  pct: number;
+}
+
+export interface WhatIfResult {
+  shocks: PriceShock[];
+  before: AccountRisk;
+  after: AccountRisk;
+  /** Symbols whose positions would cross into liquidation under the shock. */
+  liquidated: string[];
+}
+
+export type AlertKind = "level_up" | "level_down" | "liquidated";
+
+export interface AlertEvent {
+  authority: string;
+  at: number;
+  kind: AlertKind;
+  level: AlertLevel;
+  previousLevel: AlertLevel;
+  /** The position driving the alert, when there is one. */
+  position?: PositionRisk;
+  risk: AccountRisk;
+}
