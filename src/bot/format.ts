@@ -8,6 +8,7 @@ import type {
   WhatIfResult,
 } from "../core/types.js";
 import { shortAuthority, type WalletSelection } from "../qa/wallets.js";
+import type { RadarEntry } from "../radar/radar.js";
 
 const levelEmoji: Record<AlertLevel, string> = {
   ok: "🟢",
@@ -18,6 +19,9 @@ const levelEmoji: Record<AlertLevel, string> = {
 };
 
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
+const radarUsd = new Intl.NumberFormat("en-US", {
+  style: "currency", currency: "USD", minimumFractionDigits: 0, maximumFractionDigits: 2,
+});
 const lowPrice = new Intl.NumberFormat("en-US", {
   style: "currency", currency: "USD", minimumFractionDigits: 2, maximumFractionDigits: 6,
 });
@@ -53,12 +57,12 @@ export function formatWallet(wallet: Pick<WalletSelection, "authority" | "label"
   return label ? `${label} · ${ref}` : ref;
 }
 
-function distance(position: PositionRisk): string {
+function distance(position: PositionRisk, signed = true): string {
   if (position.distancePct === null) return "Liquidation distance unavailable";
   if (position.distancePct < 0) return "Past liquidation threshold";
 
   const magnitude = (position.distancePct * 100).toFixed(1);
-  const sign = magnitude === "0.0" ? "" : position.side === "long" ? "−" : "+";
+  const sign = !signed || magnitude === "0.0" ? "" : position.side === "long" ? "−" : "+";
   const sigma = position.distanceSigma === null ? "" : ` (${position.distanceSigma.toFixed(1)}σ)`;
   return `${sign}${magnitude}% to liq${sigma}`;
 }
@@ -88,6 +92,19 @@ export function formatRiskCard(risk: AccountRisk, label?: string): string {
 
 export function formatCompactRisk(risk: AccountRisk, label?: string): string {
   return `${levelEmoji[risk.level]} ${formatWallet({ authority: risk.authority, label })} · ${levelName(risk.level)}`;
+}
+
+export function formatRadar(entries: readonly RadarEntry[], now = Date.now()): string {
+  const oldest = Math.min(...entries.map(({ at }) => at ?? Infinity));
+  const age = Number.isFinite(oldest)
+    ? `Data ${Math.max(0, Math.floor((now - oldest) / 1_000))}s old` : "Data age unavailable";
+  const rows = entries.map(({ authority, level, closest, equityUsd }) =>
+    `${levelEmoji[level]} ${formatWallet({ authority })} · ${escapeHtml(closest.symbol)} ${closest.side} · ${distance(closest, false)} · ${radarUsd.format(equityUsd)} equity`,
+  );
+  return ["<b>Closest to liquidation on Phoenix right now</b>", age, "",
+    ...(rows.length ? rows : ["No wallets with a known liquidation distance right now."]),
+    "", "Public on-chain data · Read-only.",
+  ].join("\n");
 }
 
 const alertTitles: Record<AlertEvent["kind"], string> = {

@@ -5,6 +5,7 @@ import type { AccountRisk } from "../core/types.js";
 import type { QaEngine } from "../qa/index.js";
 import type { LlmSettingsDeps } from "../qa/llm/index.js";
 import { priceShockInput } from "../qa/tools.js";
+import type { RadarEntry } from "../radar/radar.js";
 import {
   findWatch,
   isWalletAddress,
@@ -18,6 +19,7 @@ import {
   formatCompactRisk,
   formatFunding,
   formatLiquidations,
+  formatRadar,
   formatRiskCard,
   formatWallet,
   formatWhatIf,
@@ -31,12 +33,14 @@ export interface BotDeps {
   demo: DemoControl;
   qa: QaEngine;
   llm?: LlmSettingsDeps;
+  radar?: { top(n: number): Promise<RadarEntry[]> };
 }
 
 const html = { parse_mode: "HTML" } as const;
 const watchUsage = "Use <code>/watch &lt;address&gt; [label]</code> with a public Solana wallet address.";
 const shockUsage = "Use <code>/whatif SOL -10</code> to simulate a 10% drop. Enter a percent of −100 or higher.";
 const walletAction = /^([rfsu]):(~[A-Za-z0-9_-]{12}|[1-9A-HJ-NP-Za-km-z]{32,44})(?::([A-Z0-9._-]+))?$/u;
+const radarWatchAction = /^radar:watch:([1-5]):(\S+)$/u;
 const callbackLimit = 64;
 
 function watchRef(authority: string): string {
@@ -83,7 +87,7 @@ function chatId(ctx: Context): number {
   return ctx.chatId!;
 }
 
-export function createBot({ token, risk, watches, demo, qa, llm }: BotDeps): { bot: Bot; alertSink: AlertSink } {
+export function createBot({ token, risk, watches, demo, qa, llm, radar }: BotDeps): { bot: Bot; alertSink: AlertSink } {
   const bot = new Bot(token);
 
   bot.catch(({ ctx }) => console.error(`[ember] Failed to process Telegram update ${ctx.update.update_id}.`));
@@ -116,9 +120,39 @@ export function createBot({ token, risk, watches, demo, qa, llm }: BotDeps): { b
     await ctx.reply(`${removed ? "Stopped watching" : "Already unwatched"} ${formatWallet(wallet)}.`, html);
   }
 
+  async function watchWallet(ctx: Context, authority: string, label?: string) {
+    let account: AccountRisk;
+    try {
+      account = await risk.getRisk(authority);
+    } catch {
+      await ctx.reply("I couldn't load this wallet from Phoenix. Check the address or try again in a moment.", html);
+      return;
+    }
+    await watches.add({ chatId: chatId(ctx), authority, label, demo: false, createdAt: Date.now() });
+    await sendCard(ctx, { authority, label, watched: true }, account);
+  }
+
+  async function showRadar(ctx: Context) {
+    if (!radar) {
+      await ctx.reply("Liquidation radar is unavailable right now.", html);
+      return;
+    }
+    const entries = await radar.top(5);
+    const keyboard = new InlineKeyboard();
+    entries.forEach(({ authority }, index) => {
+      if (index > 0 && index % 2 === 0) keyboard.row();
+      const rank = index + 1;
+      keyboard.text(`👁 Watch #${rank}`, `radar:watch:${rank}:${authority}`);
+    });
+    if (entries.length) keyboard.row();
+    keyboard.text("🔄 Refresh", "radar:refresh");
+    await ctx.reply(formatRadar(entries), { ...html, reply_markup: keyboard });
+  }
+
   bot.command("start", (ctx) => ctx.reply(
     "<b>Ember</b> watches liquidation risk and funding for Phoenix perps.\n\nRead-only. No wallet connect and no signing.",
-    { ...html, reply_markup: new InlineKeyboard().text("Watch a wallet", "onboard:watch").text("Try the demo", "onboard:demo") },
+    { ...html, reply_markup: new InlineKeyboard().text("Watch a wallet", "onboard:watch").row()
+      .text("Try the demo", "onboard:demo").text("🔥 Liquidation radar", "onboard:radar") },
   ));
 
   bot.command("help", (ctx) => ctx.reply([
@@ -131,6 +165,7 @@ export function createBot({ token, risk, watches, demo, qa, llm }: BotDeps): { b
     "<code>/whatif SOL -10</code> · Simulate a 10% price drop",
     "<code>/liqs [wallet]</code> · See past liquidations",
     "<code>/demo</code> · Play a recorded scenario",
+    "<code>/radar</code> · Find Phoenix wallets closest to liquidation",
     "<code>/setllm &lt;preset&gt; &lt;model&gt; &lt;apiKey&gt;</code> · Connect your own LLM in a private chat",
     "<code>/llm</code> · Show your LLM settings",
     "<code>/unsetllm</code> · Remove your LLM settings",
@@ -144,17 +179,8 @@ export function createBot({ token, risk, watches, demo, qa, llm }: BotDeps): { b
       return;
     }
 
-    let account: AccountRisk;
-    try {
-      account = await risk.getRisk(authority);
-    } catch {
-      await ctx.reply("I couldn't load this wallet from Phoenix. Check the address or try again in a moment.", html);
-      return;
-    }
-
     const label = labelText?.trim().replace(/\s+/gu, " ") || undefined;
-    await watches.add({ chatId: chatId(ctx), authority, label, demo: false, createdAt: Date.now() });
-    await sendCard(ctx, { authority, label, watched: true }, account);
+    await watchWallet(ctx, authority, label);
   });
 
   bot.command("unwatch", async (ctx) => {
@@ -221,6 +247,7 @@ export function createBot({ token, risk, watches, demo, qa, llm }: BotDeps): { b
   });
 
   bot.command("demo", startDemo);
+  bot.command("radar", showRadar);
 
   bot.callbackQuery("onboard:watch", async (ctx) => {
     await ctx.answerCallbackQuery();
@@ -229,6 +256,16 @@ export function createBot({ token, risk, watches, demo, qa, llm }: BotDeps): { b
   bot.callbackQuery("onboard:demo", async (ctx) => {
     await ctx.answerCallbackQuery();
     await startDemo(ctx);
+  });
+  bot.callbackQuery(["onboard:radar", "radar:refresh"], async (ctx) => {
+    await ctx.answerCallbackQuery();
+    await showRadar(ctx);
+  });
+  bot.callbackQuery(radarWatchAction, async (ctx) => {
+    await ctx.answerCallbackQuery();
+    const [, rank, authority] = ctx.match;
+    if (ctx.chatId === undefined || !authority || !isWalletAddress(authority)) return;
+    await watchWallet(ctx, authority, `Radar #${rank}`);
   });
 
   bot.callbackQuery(walletAction, async (ctx) => {
