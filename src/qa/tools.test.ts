@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { ZodError } from "zod";
 import { criticalRisk, dangerRisk, FakeRiskService, MemoryWatchStore, okRisk } from "../bot/fakes.js";
-import { tools } from "./tools.js";
+import { findTool, toolInputSchema, tools } from "./tools.js";
 
 async function context() {
   const chatId = 1;
@@ -14,6 +14,17 @@ async function context() {
 }
 
 describe("Q&A tools", () => {
+  it("registers analyze_risk with an optional watched wallet and supports explicit public lookups", async () => {
+    const ctx = await context();
+    const tool = tools.analyze_risk;
+    expect(findTool("analyze_risk")).toBe(tool);
+    expect(toolInputSchema(tool.input)).toMatchObject({ type: "object", properties: { wallet: { type: "string" } } });
+    await expect(tool.run(ctx, {})).resolves.toMatchObject({ authority: okRisk.authority, stress: expect.any(Array) });
+    await expect(tool.run(ctx, { wallet: "Risk Wallet" })).resolves.toMatchObject({ authority: dangerRisk.authority });
+    await expect(tool.run({ risk: ctx.risk }, { wallet: criticalRisk.authority })).resolves.toMatchObject({ authority: criticalRisk.authority });
+    await expect(tool.run({ risk: ctx.risk }, {})).rejects.toBeInstanceOf(ZodError);
+  });
+
   it("defaults to the first watch and resolves a label or full address in the current chat", async () => {
     const ctx = await context();
     await expect(tools.get_account_risk.run(ctx, {})).resolves.toEqual(okRisk);

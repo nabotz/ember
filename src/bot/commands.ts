@@ -12,6 +12,7 @@ const groups = [
     { command: "funding", args: "[SYMBOL]", description: "View wallet funding or a market rate" },
     { command: "rates", description: "Rank markets by funding APR" },
     { command: "whatif", args: "<SYMBOL> <±pct>", description: "Simulate a price move" },
+    { command: "stress", args: "[wallet]", description: "Stress test and what it takes to be safe" },
   ] },
   { title: "Settings", commands: [
     { command: "mute", description: "Pause or resume alerts" },

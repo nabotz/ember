@@ -11,6 +11,7 @@ import type { RadarEntry } from "../radar/radar.js";
 import { JsonKvStore } from "../store/json-kv-store.js";
 import { decryptSecret } from "../store/secret-box.js";
 import { BOT_COMMANDS } from "./commands.js";
+import { formatStress } from "./format.js";
 import { createBot, type BotDeps } from "./index.js";
 import { criticalRisk, dangerRisk, FakeDemoControl, FakeRiskService, MemoryWatchStore, okRisk } from "./fakes.js";
 
@@ -147,8 +148,9 @@ function memorySettings(initial = DEFAULT_CHAT_SETTINGS) {
 
 describe("ember Telegram bot", () => {
   it("publishes the command menu in order and uses the same commands and descriptions in help", async () => {
-    const names = ["positions", "radar", "watch", "wallets", "funding", "rates", "whatif", "mute", "settings", "demo", "help"];
+    const names = ["positions", "radar", "watch", "wallets", "funding", "rates", "whatif", "stress", "mute", "settings", "demo", "help"];
     expect(BOT_COMMANDS.map(({ command }) => command)).toEqual(names);
+    expect(BOT_COMMANDS.find(({ command }) => command === "stress")?.description).toBe("Stress test and what it takes to be safe");
     const { say } = setup();
     const help = (await say("/help")).text;
     expect([...help.matchAll(/<code>\/(\w+)/gu)].map(([, name]) => name)).toEqual(names);
@@ -226,6 +228,58 @@ describe("ember Telegram bot", () => {
     expect(simulate).toHaveBeenLastCalledWith(okRisk.authority, [{ symbol: "ANT", pct: -0.10 }]);
     expect((await say("/whatif BTC -110")).text).toContain("Enter a percent of −100 or higher");
     expect(simulate).toHaveBeenCalledTimes(2);
+  });
+
+  it("opens stress for a selected wallet and edits a text overview in place", async () => {
+    const { say, click, risk, watches } = setup();
+    await watches.add({ chatId: 42, authority: okRisk.authority, label: "First", demo: false, createdAt: 1 });
+    await watches.add({ chatId: 42, authority: dangerRisk.authority, label: "Desk", demo: false, createdAt: 2 });
+    const analyze = vi.spyOn(risk, "analyze");
+    expect((await say("/stress")).text).toContain("<b>Ember</b> · First · Stress test");
+    const command = await say("/stress desk");
+    expect(command).toMatchObject({ method: "sendMessage", text: expect.stringContaining("<b>Ember</b> · Desk · Stress test") });
+    expect(analyze).toHaveBeenLastCalledWith(dangerRisk.authority);
+
+    const overview = await say("/positions Desk");
+    const tab = await click(button(overview, "Stress"), overview);
+    expect(tab).toMatchObject({ method: "editMessageText", messageId: overview.messageId, text: command.text });
+    expect(button(tab, "· Stress ·")).toBeTruthy();
+    expect((await click(button(tab, "Back"), tab)).text).toBe(overview.text);
+    expect(analyze).toHaveBeenCalledTimes(3);
+  });
+
+  it("keeps the photo and shortens a long stress result to fit its caption", async () => {
+    const riskCard = vi.fn<NonNullable<BotDeps["cards"]>["riskCard"]>().mockResolvedValue(new Uint8Array([137, 80, 78, 71]));
+    const { say, click, risk } = setup(undefined, undefined, { riskCard });
+    const analysis = await risk.analyze("demo:42");
+    const first = analysis.stress[0]!;
+    analysis.stress.push(
+      { ...first, label: "Equities −5%", liquidated: ["AAPL", "MSFT", "GOOG"], bufferUsd: -24009.03 },
+      { ...first, label: "Commodities −5%", liquidated: ["GOLD", "SILVER", "OIL"], bufferUsd: 123456.78 },
+    );
+    analysis.correlations = Array.from({ length: 3 }, (_, index) =>
+      ({ a: `LARGE-MARKET-${index}`, b: `OTHER-MARKET-${index}`, rho: 0.85, effect: "concentrates" }),
+    );
+    analysis.exposure = (["crypto", "equities", "commodities", "fx", "other"] as const)
+      .map((assetClass) => ({ assetClass, longUsd: 123456.12, shortUsd: 234567.34 }));
+    expect(formatStress(analysis, "Demo").length).toBeGreaterThan(1024);
+    const analyze = vi.spyOn(risk, "analyze").mockResolvedValue(analysis);
+
+    const photo = await say("/demo");
+    const tab = await click(button(photo, "Stress"), photo);
+    expect(tab).toMatchObject({ method: "editMessageCaption", messageId: photo.messageId });
+    expect(tab.text.length).toBeLessThanOrEqual(1024);
+    expect(tab.text).toContain("2σ");
+    expect(tab.text).toContain("Commodities −5%");
+    expect(tab.text).toContain("Add $142.50 USDC, or close 35% of SOL (before fees).");
+    expect(tab.text).not.toContain("Funding moves");
+    expect(tab.text).not.toContain("Correlation");
+    expect(tab.text).not.toContain("Exposure");
+    expect(analyze).toHaveBeenCalledExactlyOnceWith("demo:42");
+    expect(await click(button(tab, "Back"), tab)).toMatchObject({
+      method: "editMessageCaption", messageId: photo.messageId, text: expect.stringContaining("SOL liq distance"),
+    });
+    expect(riskCard).toHaveBeenCalledTimes(1);
   });
 
   it("starts the demo and forwards ordinary messages to Q&A", async () => {
@@ -429,7 +483,7 @@ describe("ember Telegram bot", () => {
     expect(photo.text).toContain("SOL liq distance <code>8.2% · 1.9σ</code>");
     expect(photo.text).toContain("Buffer <code>$147.60</code>");
     expect(photo.reply_markup?.inline_keyboard.map((row) => row.map(({ text }) => text))).toEqual([
-      ["· Overview ·", "Funding", "What-if"], ["Refresh", "Radar", "History"],
+      ["· Overview ·", "Funding", "What-if", "Stress"], ["Refresh", "Radar", "History"],
     ]);
     expect(riskCard).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
       demo: false, risk: dangerRisk, history: { SOL: expect.arrayContaining([expect.objectContaining({ price: 180 })]) },

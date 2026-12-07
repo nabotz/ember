@@ -1,4 +1,5 @@
-import type { AccountRisk, FundingSummary, WhatIfResult } from "../core/types.js";
+import type { AccountRisk, FundingSummary, RiskAnalysis, WhatIfResult } from "../core/types.js";
+import { formatSafetyPlanLine, isAtSafetyTarget } from "./safety-reply.js";
 import { priceShockInput, tools, type ToolContext } from "./tools.js";
 import { shortAuthority } from "./wallets.js";
 
@@ -7,12 +8,15 @@ type FundingPeriod = "24h" | "7d" | "both";
 export type Intent =
   | { kind: "shock"; symbol: string; pct: number }
   | { kind: "funding"; period: FundingPeriod }
-  | { kind: "risk" | "safety" | "liquidations" | "wallets" | "help" };
+  | { kind: "risk" | "safety" | "stress" | "liquidations" | "wallets" | "help" };
 
 const shockQuestion = /\b(?:what\s+if|if|kalau|jika)\s+\$?(?<symbol>[a-z0-9][a-z0-9._-]*)\s+(?:(?<direction>goes\s+down|goes\s+up|falls?|drops?|dumps?|slides?|dips?|pumps?|rises?|gains?|rall(?:y|ies)|climbs?|turun|naik|anjlok)\s+(?:by\s+)?)?(?<percent>[+−-]?(?:\d+(?:[.,]\d+)?|[.,]\d+))\s*(?:%|percent\b|persen\b)/iu;
 const downward = /^(?:goes\s+down|falls?|drops?|dumps?|slides?|dips?|turun|anjlok)$/iu;
 
 export function routeIntent(text: string): Intent {
+  if (/\b(?:stress|how\s+much\s+should\s+i\s+add|how\s+do\s+i\s+get\s+safe|what\s+if\s+everything\s+(?:drops?|falls?)|berapa\s+(?:saya\s+)?harus\s+tambah|biar\s+aman|kalau\s+semua\s+turun)\b/iu.test(text)) {
+    return { kind: "stress" };
+  }
   const shock = shockQuestion.exec(text)?.groups;
   if (shock?.symbol && shock.percent) {
     const fraction = Number(shock.percent.replace("−", "-").replace(",", ".")) / 100;
@@ -84,6 +88,19 @@ function describeShock(result: WhatIfResult): string {
   return `${scenario} would move risk from ${result.before.level.toUpperCase()} to ${result.after.level.toUpperCase()}.\n${outcome}\nProjected margin buffer is ${money.format(result.after.bufferUsd)}.`;
 }
 
+function describeStress({ stress, safety }: RiskAnalysis): string {
+  if (!stress.length) return "No open positions.";
+  const plan = safety
+    ? `${isAtSafetyTarget(safety) ? "" : `Target ${safety.targetLevel.toUpperCase()} for ${safety.symbol}. `}${formatSafetyPlanLine(safety)}`
+    : "Safety plan unavailable.";
+  const scenario = stress[1];
+  if (!scenario) return plan;
+  const liquidated = scenario.liquidated.slice(0, 3).join(", ");
+  const remaining = scenario.liquidated.length - 3;
+  const liq = liquidated ? ` · liq ${liquidated}${remaining > 0 ? ` +${remaining}` : ""}` : "";
+  return `${plan}\n2σ against every position · ${scenario.level.toUpperCase()} · buffer ${money.format(scenario.bufferUsd)}${liq}`;
+}
+
 export async function answerKeyword(ctx: ToolContext, text: string): Promise<string> {
   const intent = routeIntent(text);
   switch (intent.kind) {
@@ -94,6 +111,8 @@ export async function answerKeyword(ctx: ToolContext, text: string): Promise<str
     }
     case "funding":
       return describeFunding(await tools.get_funding_summary.run(ctx, {}), intent.period);
+    case "stress":
+      return describeStress(await tools.analyze_risk.run(ctx, {}));
     case "risk":
     case "safety":
       return describeRisk(await tools.get_account_risk.run(ctx, {}), intent.kind === "risk");
@@ -119,6 +138,7 @@ export async function answerKeyword(ctx: ToolContext, text: string): Promise<str
         "• Which position is most at risk?",
         "• How much funding did I pay this week?",
         "• What if SOL drops 10%?",
+        "• How much should I add?",
         "• Am I safe?",
         "• Liquidation history",
       ].join("\n");

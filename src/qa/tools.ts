@@ -62,6 +62,12 @@ export const tools = {
       [{ symbol, pct }],
     ),
   ),
+  analyze_risk: defineTool(
+    "analyze_risk",
+    "Run portfolio stress scenarios and get the collateral or position reduction needed to reach the safety target, funding drift, correlations and exposure.",
+    walletInput,
+    async (ctx, { wallet }) => ctx.risk.analyze(await resolveAuthority(ctx, wallet)),
+  ),
   get_liquidation_history: defineTool(
     "get_liquidation_history",
     "Get historical liquidation events for a Phoenix wallet.",

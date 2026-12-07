@@ -29,6 +29,7 @@ import {
   formatRadar,
   formatRiskCaption,
   formatRiskCard,
+  formatStress,
   formatWallet,
   formatWatchRow,
   formatWhatIf,
@@ -55,7 +56,7 @@ export interface BotDeps {
 const html = { parse_mode: "HTML" } as const;
 const watchUsage = "Use <code>/watch &lt;address&gt; [label]</code> with a public Solana wallet address.";
 const shockUsage = "Use <code>/whatif SOL -10</code> to simulate a 10% drop. Enter a percent of −100 or higher.";
-const walletAction = /^([ofwrahusvx0-3]):(~[A-Za-z0-9_-]{12}|[1-9A-HJ-NP-Za-km-z]{32,44})(?::(~[A-Za-z0-9_-]{12}|[A-Z0-9._-]+))?$/u;
+const walletAction = /^([ofwtrahusvx0-3]):(~[A-Za-z0-9_-]{12}|[1-9A-HJ-NP-Za-km-z]{32,44})(?::(~[A-Za-z0-9_-]{12}|[A-Z0-9._-]+))?$/u;
 const radarWatchAction = /^radar:watch:([1-5]):(\S+)$/u;
 const callbackLimit = 64;
 const walletsPerPage = 12;
@@ -65,7 +66,7 @@ const shockChoices = [
   { action: "2", label: "−20%", pct: -0.20 },
   { action: "3", label: "+10%", pct: 0.10 },
 ] as const;
-type Tab = "o" | "f" | "w" | "a" | "h";
+type Tab = "o" | "f" | "w" | "t" | "a" | "h";
 
 function watchRef(authority: string): string {
   return `~${createHash("sha256").update(authority).digest("base64url").slice(0, 12)}`;
@@ -83,6 +84,7 @@ function riskKeyboard(wallet: WalletSelection, active: Tab, symbol?: string): In
     .text(tab("Overview", "o"), `o:${ref}`)
     .text(tab("Funding", "f"), `f:${ref}`)
     .text(tab("What-if", "w"), `w:${ref}`)
+    .text(tab("Stress", "t"), `t:${ref}`)
     .row().text("Refresh", `r:${ref}`).text(tab("Radar", "a"), `a:${ref}`).text(tab("History", "h"), `h:${ref}`);
   if (active === "w") {
     if (symbol) {
@@ -94,7 +96,7 @@ function riskKeyboard(wallet: WalletSelection, active: Tab, symbol?: string): In
       }
     }
   }
-  if (active === "w" || active === "h") {
+  if (active === "w" || active === "h" || active === "t") {
     keyboard.row().text("Back", `o:${ref}`);
   } else if (wallet.watched && active !== "a") {
     keyboard.row().text("Unwatch", `u:${ref}`);
@@ -210,6 +212,14 @@ export function createBot({
   async function showFunding(ctx: Context, wallet: WalletSelection) {
     const summary = await risk.getFunding(wallet.authority);
     await ctx.reply(formatFunding(wallet, summary), { ...html, reply_markup: riskKeyboard(wallet, "f") });
+  }
+
+  async function showStress(ctx: Context, wallet: WalletSelection, edit = false) {
+    const analysis = await risk.analyze(wallet.authority);
+    const text = formatStress(analysis, wallet.label, hasPhoto(ctx));
+    const keyboard = riskKeyboard(wallet, "t");
+    if (edit) await editPanel(ctx, text, keyboard);
+    else await ctx.reply(text, { ...html, reply_markup: keyboard });
   }
 
   async function unwatch(ctx: Context, wallet: WalletSelection) {
@@ -380,6 +390,11 @@ export function createBot({
     });
   });
 
+  bot.command("stress", async (ctx) => {
+    const wallet = selectWallet(await watches.listByChat(chatId(ctx)), ctx.match.trim());
+    await showStress(ctx, wallet);
+  });
+
   bot.command("liqs", async (ctx) => {
     const wallet = selectWallet(await watches.listByChat(chatId(ctx)), ctx.match.trim());
     const history = await risk.getLiquidations(wallet.authority);
@@ -436,6 +451,9 @@ export function createBot({
       }
       case "a":
         await showRadar(ctx, true, wallet);
+        break;
+      case "t":
+        await showStress(ctx, wallet, true);
         break;
       case "h": {
         const history = await risk.getLiquidations(wallet.authority);
