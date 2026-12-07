@@ -3,6 +3,7 @@ import { Bot, GrammyError, InlineKeyboard, type Context } from "grammy";
 import type { AlertSink, DemoControl, RiskService, WatchStore } from "../core/ports.js";
 import type { AccountRisk } from "../core/types.js";
 import type { QaEngine } from "../qa/index.js";
+import type { LlmSettingsDeps } from "../qa/llm/index.js";
 import { priceShockInput } from "../qa/tools.js";
 import {
   findWatch,
@@ -21,6 +22,7 @@ import {
   formatWallet,
   formatWhatIf,
 } from "./format.js";
+import { registerLlmCommands } from "./llm-commands.js";
 
 export interface BotDeps {
   token: string;
@@ -28,6 +30,7 @@ export interface BotDeps {
   watches: WatchStore;
   demo: DemoControl;
   qa: QaEngine;
+  llm?: LlmSettingsDeps;
 }
 
 const html = { parse_mode: "HTML" } as const;
@@ -80,7 +83,7 @@ function chatId(ctx: Context): number {
   return ctx.chatId!;
 }
 
-export function createBot({ token, risk, watches, demo, qa }: BotDeps): { bot: Bot; alertSink: AlertSink } {
+export function createBot({ token, risk, watches, demo, qa, llm }: BotDeps): { bot: Bot; alertSink: AlertSink } {
   const bot = new Bot(token);
 
   bot.catch(({ ctx }) => console.error(`[liqpilot] Failed to process Telegram update ${ctx.update.update_id}.`));
@@ -128,6 +131,9 @@ export function createBot({ token, risk, watches, demo, qa }: BotDeps): { bot: B
     "<code>/whatif SOL -10</code> · Simulate a 10% price drop",
     "<code>/liqs [wallet]</code> · See past liquidations",
     "<code>/demo</code> · Play a recorded scenario",
+    "<code>/setllm &lt;preset&gt; &lt;model&gt; &lt;apiKey&gt;</code> · Connect your own LLM in a private chat",
+    "<code>/llm</code> · Show your LLM settings",
+    "<code>/unsetllm</code> · Remove your LLM settings",
     "\nYou can also ask questions like “Which position is most at risk?”",
   ].join("\n"), html));
 
@@ -259,6 +265,8 @@ export function createBot({ token, risk, watches, demo, qa }: BotDeps): { bot: B
         break;
     }
   });
+
+  registerLlmCommands(bot, llm);
 
   bot.on("message:text", async (ctx) => {
     const answer = await qa.answer({ chatId: chatId(ctx) }, ctx.message.text);

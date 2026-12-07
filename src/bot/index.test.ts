@@ -1,17 +1,23 @@
+import { mkdtemp, readFile, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
 import type { InlineKeyboardMarkup, User } from "grammy/types";
 import { describe, expect, it, vi } from "vitest";
 import type { AlertEvent } from "../core/types.js";
+import type { LlmConfig, LlmSettingsDeps } from "../qa/llm/index.js";
+import { JsonKvStore } from "../store/json-kv-store.js";
+import { decryptSecret } from "../store/secret-box.js";
 import { createBot } from "./index.js";
 import { criticalRisk, dangerRisk, FakeDemoControl, FakeRiskService, MemoryWatchStore, okRisk } from "./fakes.js";
 
 type SentMessage = { text: string; parse_mode?: string; reply_markup?: InlineKeyboardMarkup };
 
-function setup() {
+function setup(llm?: LlmSettingsDeps) {
   const risk = new FakeRiskService();
   const watches = new MemoryWatchStore();
   const demo = new FakeDemoControl();
   const qa = { answer: vi.fn().mockResolvedValue("Status <unsafe> & ready") };
-  const { bot, alertSink } = createBot({ token: "123:test-token", risk, watches, demo, qa });
+  const { bot, alertSink } = createBot({ token: "123:test-token", risk, watches, demo, qa, llm });
   bot.botInfo = {
     id: 123, is_bot: true, first_name: "liqpilot", username: "liqpilot_test_bot",
     can_join_groups: false, can_read_all_group_messages: false, supports_guest_queries: false,
@@ -23,8 +29,10 @@ function setup() {
   let updateId = 0;
   let errorCode: number | undefined;
   const sent: SentMessage[] = [];
+  const deleteMessage = vi.fn<() => boolean>().mockReturnValue(true);
   bot.api.config.use(async (_previous, method, payload) => {
     if (method === "answerCallbackQuery") return { ok: true, result: true as never };
+    if (method === "deleteMessage") return { ok: true, result: deleteMessage() as never };
     if (method !== "sendMessage") throw new Error(`Unexpected API call ${method}`);
     if (errorCode) return { ok: false, error_code: errorCode, description: "Fake Telegram response" };
     sent.push(payload as SentMessage);
@@ -40,16 +48,17 @@ function setup() {
     };
   }
 
-  async function say(text: string, userId = 42) {
+  async function say(text: string, userId = 42, group = false) {
     const token = /^\/\S+/u.exec(text)?.[0];
     await bot.handleUpdate({
       update_id: ++updateId,
       message: {
         ...message(userId), text,
+        ...(group && { chat: { id: -10042, type: "supergroup" as const, title: "Traders" } }),
         entities: token ? [{ type: "bot_command", offset: 0, length: token.length }] : undefined,
       },
     });
-    return latest();
+    return latest(!/^\/(setllm|llm|unsetllm)\b/u.test(text));
   }
 
   async function click(data: string, userId = 42) {
@@ -64,14 +73,14 @@ function setup() {
     return latest();
   }
 
-  function latest() {
+  function latest(expectHtml = true) {
     const last = sent.at(-1);
     if (!last) throw new Error("The bot did not send a message");
-    expect(last.parse_mode).toBe("HTML");
+    if (expectHtml) expect(last.parse_mode).toBe("HTML");
     return last;
   }
 
-  return { risk, watches, demo, qa, alertSink, say, click, latest, setError: (code: number) => { errorCode = code; } };
+  return { risk, watches, demo, qa, alertSink, say, click, latest, sent, deleteMessage, setError: (code: number) => { errorCode = code; } };
 }
 
 function button(message: SentMessage, text: string): string {
@@ -172,5 +181,74 @@ describe("liqpilot Telegram bot", () => {
     } finally {
       warn.mockRestore();
     }
+  });
+});
+
+describe("BYOK Telegram commands", () => {
+  const apiKey = "secret-test-1234";
+
+  it("deletes the key message before validation, saves it encrypted per chat, and removes it on request", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "liqpilot-commands-"));
+    try {
+      const store = new JsonKvStore<LlmConfig>(join(dir, "llm.json"));
+      const secretKey = Buffer.alloc(32, 5);
+      const fetch = vi.fn<typeof globalThis.fetch>();
+      const { say, deleteMessage, qa } = setup({ store, secretKey, fetch });
+      fetch.mockImplementation(async () => {
+        expect(deleteMessage).toHaveBeenCalledOnce();
+        expect(await store.get("42")).toBeUndefined();
+        return Response.json({ choices: [{ message: { content: "OK" } }] });
+      });
+
+      await expect(say(`/setllm custom https://example.com/v1/ my-model ${apiKey}`))
+        .resolves.toMatchObject({ text: expect.stringContaining("is configured") });
+      expect(fetch).toHaveBeenCalledExactlyOnceWith("https://example.com/v1/chat/completions", expect.objectContaining({
+        headers: expect.objectContaining({ authorization: `Bearer ${apiKey}` }),
+      }));
+      expect(JSON.parse(fetch.mock.calls[0]![1]?.body as string)).toMatchObject({ model: "my-model", max_tokens: 16 });
+      const json = await readFile(store.filePath, "utf8");
+      expect(json).not.toContain(apiKey);
+      const saved = JSON.parse(json).entries["42"];
+      expect(saved).toMatchObject({ preset: "custom", baseUrl: "https://example.com/v1", model: "my-model" });
+      expect(decryptSecret(saved.keyBox, secretKey)).toBe(apiKey);
+      fetch.mockResolvedValueOnce(new Response(null, { status: 401 }));
+      expect((await say("/setllm openai other-model wrong-test-key")).text).toContain("rejected");
+      expect(await readFile(store.filePath, "utf8")).toBe(json);
+      expect((await say("/llm")).text).toBe("Provider: custom\nModel: my-model\nAPI key: ••••1234");
+      expect((await say("/llm", 43)).text).toContain("No LLM is configured");
+      expect((await say("/unsetllm")).text).toContain("removed");
+      expect(await store.get("42")).toBeUndefined();
+      expect(qa.answer).not.toHaveBeenCalled();
+      const help = (await say("/help")).text;
+      for (const command of ["/setllm", "/llm", "/unsetllm"]) expect(help).toContain(command);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("refuses a group command and asks the user to delete their key when Telegram cannot", async () => {
+    const dir = await mkdtemp(join(tmpdir(), "liqpilot-commands-"));
+    try {
+      const store = new JsonKvStore<LlmConfig>(join(dir, "llm.json"));
+      const fetch = vi.fn<typeof globalThis.fetch>();
+      const { say, deleteMessage, sent, qa } = setup({ store, secretKey: Buffer.alloc(32), fetch });
+      deleteMessage.mockReturnValue(false);
+      expect((await say(`/setllm openai my-model ${apiKey}`, 42, true)).text).toContain("private chat");
+      expect(deleteMessage).toHaveBeenCalledOnce();
+      expect(sent[0]?.text).toContain("Delete the message containing your API key");
+      expect(sent.every(({ text }) => !text.includes(apiKey))).toBe(true);
+      expect(fetch).not.toHaveBeenCalled();
+      expect(await store.keys()).toEqual([]);
+      expect(qa.answer).not.toHaveBeenCalled();
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+
+  it("deletes a key command and keeps it out of Q&A when LLM setup is disabled", async () => {
+    const { say, deleteMessage, qa } = setup();
+    expect((await say(`/setllm openai my-model ${apiKey}`)).text).toContain("unavailable");
+    expect(deleteMessage).toHaveBeenCalledOnce();
+    expect(qa.answer).not.toHaveBeenCalled();
   });
 });
