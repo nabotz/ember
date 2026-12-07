@@ -39,6 +39,15 @@ function run(levels: AlertLevel[], liqs?: LiquidationEvent[][]) {
 }
 
 describe("stepAlert", () => {
+  it("stays quiet on the first reading of a watch even with a position in danger", () => {
+    const out = stepAlert({
+      prev: undefined,
+      watchCreatedAt: 1,
+      risk: { ...risk("danger"), positions: [position("SOL", "danger")] },
+    });
+    expect(out.events).toEqual([]);
+  });
+
   it("is quiet on the first reading, even when already bad", () => {
     expect(run(["danger"])).toEqual([]);
   });
@@ -121,7 +130,7 @@ describe("stepAlert", () => {
     const eth = position("ETH", "ok");
     const watchCreatedAt = 1;
     const first = stepAlert({ watchCreatedAt, prev: undefined, risk: risk("critical", [cross, isolated, eth]) });
-    expect(first.events).toMatchObject([{ kind: "level_up", level: "critical", position: cross }]);
+    expect(first.events).toEqual([]); // first reading of a watch is quiet
 
     const rising = { ...isolated, level: "critical" } as const;
     const nextRisk = risk("critical", [cross, { ...eth, level: "danger" }, rising]);

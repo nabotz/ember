@@ -67,7 +67,9 @@ export function stepAlert({ prev, watchCreatedAt, processStartedAt = watchCreate
     positions.set(key, next);
     const rank = levelRank(next.level);
     highestPositionRank = Math.max(highestPositionRank, levelRank(position.level));
-    const escalated = prior ? rank > levelRank(prior.level) : rank >= WARNING;
+    // The first reading of a watch stays quiet: the user was just shown the risk card.
+    // Later, a newly opened position alerts only if it is already warning or worse.
+    const escalated = prior ? rank > levelRank(prior.level) : previous !== undefined && rank >= WARNING;
     if (escalated && canEscalate(next.level) && (!escalation || rank > levelRank(escalation.level))) {
       escalation = { ...base, kind: "level_up", level: next.level, previousLevel: prior?.level ?? "ok", position };
     }
