@@ -82,6 +82,13 @@ export interface Candle {
   c: number;
 }
 
+/** One point of a price chart. */
+export interface PricePoint {
+  /** Unix ms. */
+  t: number;
+  price: number;
+}
+
 export interface LiquidationEvent {
   timestamp: number;
   symbol: string;

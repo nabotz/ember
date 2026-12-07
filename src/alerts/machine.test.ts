@@ -183,7 +183,7 @@ function testLoop(list: () => Watch[], getRisk: RiskService["getRisk"], override
       list: async () => list(), listByChat: async (chatId) => list().filter((w) => w.chatId === chatId),
       add: async () => {}, remove: async () => true,
     },
-    risk: { getRisk, getLiquidations: async () => [], getFunding: async () => risk("ok").funding, whatIf: async () => { throw new Error("unexpected what-if"); } },
+    risk: { getRisk, getLiquidations: async () => [], getPriceHistory: async () => [], getFunding: async () => risk("ok").funding, whatIf: async () => { throw new Error("unexpected what-if"); } },
     sink: { send }, isDemo: () => false, intervalMs: 0, demoIntervalMs: 0, processStartedAt: 0, log: () => {},
     ...overrides,
   }, false);
@@ -203,6 +203,7 @@ describe("alert loop delivery and polling", () => {
         risk: {
           getRisk,
           getLiquidations: async () => [liquidation("SOL", "a", 20), liquidation("ETH", "b", 20)],
+          getPriceHistory: async () => [],
           getFunding: async () => reading.funding,
           whatIf: async () => { throw new Error("unexpected what-if"); },
         },

@@ -43,7 +43,7 @@ function account(authority: string, ...positions: PositionRisk[]): AccountRisk {
 
 function riskService(lookup = async (authority: string) => account(authority, position(0.01))) {
   return {
-    getRisk: vi.fn(lookup), getFunding: vi.fn(), whatIf: vi.fn(), getLiquidations: vi.fn(),
+    getRisk: vi.fn(lookup), getFunding: vi.fn(), whatIf: vi.fn(), getLiquidations: vi.fn(), getPriceHistory: vi.fn(async () => []),
   } satisfies RiskService;
 }
 

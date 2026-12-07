@@ -5,6 +5,7 @@ import { applyShocks } from "./margin-model.js";
 import { realizedVol24h } from "./volatility.js";
 
 const DAY = 86_400_000;
+const HOUR = 3_600_000;
 const LIQUIDATABLE = RISK_TIERS.indexOf("liquidatable");
 /** Volatility is fetched for at most this many markets per wallet, closest to liquidation first. */
 const MAX_VOL_SYMBOLS = 12;
@@ -69,6 +70,17 @@ export function createRiskService(source: DataSource): RiskService {
       return { shocks, before: assess(ctx.snapshot, ctx), after: assess(shocked, ctx), liquidated };
     },
     getLiquidations: (authority) => source.getLiquidations(authority),
+    async getPriceHistory(authority, symbol) {
+      try {
+        if (source.getPriceHistory) return await source.getPriceHistory(authority, symbol);
+        const now = source.now();
+        const candles = await source.getCandles(symbol, now - 49 * HOUR);
+        // A close belongs to the end of its bar.
+        return candles.filter((c) => c.t >= now - 49 * HOUR).map((c) => ({ t: c.t + HOUR, price: c.c }));
+      } catch {
+        return [];
+      }
+    },
   };
 }
 
@@ -84,5 +96,6 @@ export function createRoutingRiskService(opts: {
     getFunding: (a) => pick(a).getFunding(a),
     whatIf: (a, shocks) => pick(a).whatIf(a, shocks),
     getLiquidations: (a) => pick(a).getLiquidations(a),
+    getPriceHistory: (a, s) => pick(a).getPriceHistory(a, s),
   };
 }

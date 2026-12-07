@@ -55,3 +55,19 @@ describe("SOL flush scenario", () => {
     expect(r.level).not.toBe("critical");
   });
 });
+
+describe("replay price history", () => {
+  it("returns the scenario path so far, ending at the current mark", async () => {
+    let t = 1_000_000_000_000;
+    const { source, demo } = createReplay({ clock: () => t });
+    const risk = createRiskService(source);
+    const a = demo.start(3);
+    t += 60_000;
+    const path = await risk.getPriceHistory(a, "SOL");
+    const sol = (await risk.getRisk(a)).positions.find((p) => p.symbol === "SOL")!;
+    expect(path.length).toBeGreaterThan(10);
+    expect(path.at(-1)!.price).toBeCloseTo(sol.markPrice, 6);
+    expect(path[0]!.price).toBeGreaterThan(path.at(-1)!.price); // SOL is falling at t=60s
+    expect(await risk.getPriceHistory(a, "NOPE")).toEqual([]);
+  });
+});

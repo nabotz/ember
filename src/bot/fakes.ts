@@ -5,8 +5,7 @@ import type {
   LiquidationEvent,
   PositionRisk,
   PriceShock,
-  WhatIfResult,
-} from "../core/types.js";
+  WhatIfResult, PricePoint } from "../core/types.js";
 
 const at = Date.parse("2026-12-07T14:10:20.304Z");
 const antShort: PositionRisk = {
@@ -123,6 +122,13 @@ export class FakeRiskService implements RiskService {
   async getLiquidations(authority: string): Promise<LiquidationEvent[]> {
     await this.getRisk(authority);
     return structuredClone(this.history);
+  }
+
+  async getPriceHistory(authority: string, symbol: string): Promise<PricePoint[]> {
+    const position = (await this.getRisk(authority)).positions.find((p) => p.symbol === symbol);
+    if (!position) return [];
+    // A gentle 24-point drift ending at the current mark.
+    return Array.from({ length: 24 }, (_, k) => ({ t: 1_000_000 + k * 3_600_000, price: position.markPrice * (1 + (23 - k) * 0.004) }));
   }
 }
 

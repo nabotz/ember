@@ -9,7 +9,7 @@ import antRates from "../../fixtures/live/funding-rates.ANT.json" with { type: "
 import solMark from "../../fixtures/live/mark-price.SOL.json" with { type: "json" };
 import antMark from "../../fixtures/live/mark-price.ANT.json" with { type: "json" };
 import type { DataSource, DemoControl } from "../core/ports.js";
-import type { AccountSnapshot, Candle, FundingPayment, Position, Side, Subaccount } from "../core/types.js";
+import type { AccountSnapshot, Candle, FundingPayment, Position, PricePoint, Side, Subaccount } from "../core/types.js";
 import { applyShocks, estimateLiquidationPrice, tierFor } from "../risk/margin-model.js";
 import { normalizeCandles } from "./normalize.js";
 
@@ -189,6 +189,16 @@ export function createReplay(opts: ReplayOptions = {}): { source: DataSource; de
     },
     async getLiquidations() {
       return [];
+    },
+    async getPriceHistory(authority, symbol) {
+      const leg = scenario.legs.find((l) => l.symbol === symbol);
+      if (!leg) return [];
+      const start = startOf(authority);
+      const elapsed = Math.min(Math.max(0, (clock() - start) / 1000), scenario.durationMs / 1000);
+      const points: PricePoint[] = [];
+      for (let s = 0; s < elapsed; s += 5) points.push({ t: start + s * 1000, price: leg.markPrice * (1 + pathAt(leg.path, s)) });
+      points.push({ t: start + elapsed * 1000, price: leg.markPrice * (1 + pathAt(leg.path, elapsed)) });
+      return points;
     },
   };
 

@@ -8,6 +8,7 @@ import type {
   AccountRisk,
   AccountSnapshot,
   AlertEvent,
+  PricePoint,
   Candle,
   FundingPayment,
   FundingSummary,
@@ -25,6 +26,11 @@ export interface DataSource {
   /** Hourly candles, oldest first. */
   getCandles(symbol: string, sinceMs: number): Promise<Candle[]>;
   getLiquidations(authority: string): Promise<LiquidationEvent[]>;
+  /**
+   * Recent mark-price path for charts, oldest first. Optional: sources without
+   * it fall back to hourly candle closes. Replay returns the scenario path so far.
+   */
+  getPriceHistory?(authority: string, symbol: string): Promise<PricePoint[]>;
 }
 
 export interface RiskOptions {
@@ -37,6 +43,8 @@ export interface RiskService {
   getFunding(authority: string): Promise<FundingSummary>;
   whatIf(authority: string, shocks: PriceShock[]): Promise<WhatIfResult>;
   getLiquidations(authority: string): Promise<LiquidationEvent[]>;
+  /** Price path for a chart (last ~48h live; scenario path for demo), oldest first. Never throws: [] when unknown. */
+  getPriceHistory(authority: string, symbol: string): Promise<PricePoint[]>;
 }
 
 export interface Watch {
@@ -54,6 +62,24 @@ export interface WatchStore {
   listByChat(chatId: number): Promise<Watch[]>;
   add(watch: Watch): Promise<void>;
   remove(chatId: number, authority: string): Promise<boolean>;
+}
+
+/** Input for an image risk card. */
+export interface CardInput {
+  risk: AccountRisk;
+  /** Wallet label shown in the header (e.g. "Demo", "Radar #1"). */
+  label?: string;
+  /** Price paths keyed by symbol; at least the most at-risk position's symbol when available. */
+  history: Record<string, PricePoint[]>;
+  /** When set, the card is an alert card with a banner for this event. */
+  alert?: AlertEvent;
+  /** Demo/replay account: the card must say so. */
+  demo: boolean;
+}
+
+export interface CardRenderer {
+  /** PNG bytes of a phone-friendly risk card. */
+  riskCard(input: CardInput): Promise<Uint8Array>;
 }
 
 export interface AlertSink {
