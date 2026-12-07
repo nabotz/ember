@@ -1,26 +1,23 @@
-// Alert state machine for one (chat, wallet) pair. Pure: no I/O, no clock.
-//
-// - Escalation alerts fire immediately, one per new worst level.
-// - Recovery alerts need `confirmations` consecutive lower readings, so a
-//   price wobbling on a threshold doesn't spam, and only fire when coming
-//   down from warning or worse.
-// - A new entry in liquidation history fires a "liquidated" alert.
 import type { AccountRisk, AlertEvent, AlertLevel, LiquidationEvent } from "../core/types.js";
 import { levelRank } from "../risk/engine.js";
 
-export interface AlertState {
+interface LevelState {
   level: AlertLevel;
-  /** Consecutive readings below `level`. */
   lowerStreak: number;
-  /** Newest liquidation seen, unix ms (0 = none). */
-  lastLiquidationAt: number;
-  /** Watch.createdAt this state belongs to; a new watch resets the state. */
+}
+
+export interface AlertState extends LevelState {
   watchCreatedAt: number;
+  positions: ReadonlyMap<string, LevelState>;
+  /** Undefined until the first successful history fetch. */
+  seenLiquidations: ReadonlySet<string> | undefined;
+  recovery?: { at: number; from: AlertLevel };
 }
 
 export interface StepInput {
   prev: AlertState | undefined;
   watchCreatedAt: number;
+  processStartedAt?: number;
   risk: AccountRisk;
   liquidations?: LiquidationEvent[];
   confirmations?: number;
@@ -31,47 +28,77 @@ export interface StepOutput {
   events: AlertEvent[];
 }
 
-const RECOVERY_FROM = levelRank("warning");
+const WARNING = levelRank("warning");
+const RECOVERY_COOLDOWN_MS = 10 * 60_000;
+const LIQUIDATION_ROLES = new Set([
+  "liquidatee",
+  "backstop_liquidatee",
+  "adl_closed_long",
+  "adl_closed_short",
+  "adl_in_profit",
+]);
 
-export function stepAlert({ prev, watchCreatedAt, risk, liquidations, confirmations = 2 }: StepInput): StepOutput {
-  const newestLiq = Math.max(0, ...(liquidations ?? []).map((l) => l.timestamp));
-
-  if (!prev || prev.watchCreatedAt !== watchCreatedAt) {
-    // First reading: the user just saw the risk card, so stay quiet.
-    return {
-      state: { level: risk.level, lowerStreak: 0, lastLiquidationAt: newestLiq, watchCreatedAt },
-      events: [],
-    };
+function updateLevel(prev: LevelState | undefined, level: AlertLevel, confirmations: number): LevelState {
+  if (prev && levelRank(level) < levelRank(prev.level) && prev.lowerStreak + 1 < confirmations) {
+    return { level: prev.level, lowerStreak: prev.lowerStreak + 1 };
   }
+  return { level, lowerStreak: 0 };
+}
 
+export function stepAlert({ prev, watchCreatedAt, processStartedAt = watchCreatedAt, risk, liquidations, confirmations = 2 }: StepInput): StepOutput {
+  const previous = prev?.watchCreatedAt === watchCreatedAt ? prev : undefined;
+  const wallet = updateLevel(previous, risk.level, confirmations);
+  const positions = new Map<string, LevelState>();
   const events: AlertEvent[] = [];
-  const base = { authority: risk.authority, at: risk.at, risk, position: risk.positions[0] };
-  let { level, lowerStreak } = prev;
+  const base = { authority: risk.authority, at: risk.at, risk };
 
-  if (levelRank(risk.level) > levelRank(level)) {
-    events.push({ ...base, kind: "level_up", level: risk.level, previousLevel: level });
-    level = risk.level;
-    lowerStreak = 0;
-  } else if (levelRank(risk.level) < levelRank(level)) {
-    lowerStreak += 1;
-    if (lowerStreak >= confirmations) {
-      if (levelRank(level) >= RECOVERY_FROM) {
-        events.push({ ...base, kind: "level_down", level: risk.level, previousLevel: level });
-      }
-      level = risk.level;
-      lowerStreak = 0;
+  let recovery = previous?.recovery;
+  const coolingDown = recovery && risk.at >= recovery.at && risk.at - recovery.at < RECOVERY_COOLDOWN_MS
+    ? levelRank(recovery.from)
+    : -1;
+  const canEscalate = (level: AlertLevel) => level === "critical" || levelRank(level) > coolingDown;
+
+  let escalation: AlertEvent | undefined;
+  let highestPositionRank = -1;
+  for (const position of risk.positions) {
+    const key = `${position.subaccountIndex}:${position.symbol}`;
+    const prior = previous?.positions.get(key);
+    const next = updateLevel(prior, position.level, confirmations);
+    positions.set(key, next);
+    const rank = levelRank(next.level);
+    highestPositionRank = Math.max(highestPositionRank, levelRank(position.level));
+    const escalated = prior ? rank > levelRank(prior.level) : rank >= WARNING;
+    if (escalated && canEscalate(next.level) && (!escalation || rank > levelRank(escalation.level))) {
+      escalation = { ...base, kind: "level_up", level: next.level, previousLevel: prior?.level ?? "ok", position };
     }
-  } else {
-    lowerStreak = 0;
   }
 
-  let lastLiquidationAt = prev.lastLiquidationAt;
-  if (liquidations && newestLiq > lastLiquidationAt) {
-    const liq = liquidations.find((l) => l.timestamp === newestLiq)!;
-    const position = risk.positions.find((p) => p.symbol === liq.symbol) ?? base.position;
-    events.push({ ...base, position, kind: "liquidated", level: "critical", previousLevel: level });
-    lastLiquidationAt = newestLiq;
+  // A wallet can also escalate from an account tier without a matching open position.
+  if (previous && levelRank(wallet.level) > Math.max(levelRank(previous.level), highestPositionRank) && canEscalate(wallet.level)) {
+    escalation = { ...base, kind: "level_up", level: wallet.level, previousLevel: previous.level, position: escalation?.position };
+  }
+  if (escalation) events.push(escalation);
+
+  if (previous && levelRank(previous.level) >= WARNING && levelRank(wallet.level) < levelRank(previous.level)) {
+    events.push({ ...base, kind: "level_down", level: wallet.level, previousLevel: previous.level, position: risk.positions[0] });
+    recovery = { at: risk.at, from: previous.level };
   }
 
-  return { state: { level, lowerStreak, lastLiquidationAt, watchCreatedAt }, events };
+  let seenLiquidations = previous?.seenLiquidations;
+  if (liquidations !== undefined) {
+    const seen = new Set(seenLiquidations);
+    const cutoff = Math.max(watchCreatedAt, processStartedAt);
+    for (const liquidation of liquidations) {
+      if (!LIQUIDATION_ROLES.has(liquidation.role)) continue;
+      const identity = `${liquidation.signature}:${liquidation.symbol}`;
+      if (seen.has(identity)) continue;
+      seen.add(identity);
+      if (liquidation.timestamp <= cutoff) continue;
+      const position = risk.positions.find((p) => p.symbol === liquidation.symbol);
+      events.push({ ...base, kind: "liquidated", level: "critical", previousLevel: wallet.level, position });
+    }
+    seenLiquidations = seen;
+  }
+
+  return { state: { ...wallet, watchCreatedAt, positions, seenLiquidations, recovery }, events };
 }
