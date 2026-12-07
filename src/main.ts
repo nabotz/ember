@@ -6,8 +6,11 @@ import { createBot } from "./bot/index.js";
 import { createLiveSource } from "./data/phoenix-source.js";
 import { createReplay } from "./data/replay-source.js";
 import { createKeywordQa } from "./qa/index.js";
+import { createLlmAnswerer, type LlmConfig } from "./qa/llm/index.js";
 import { createRiskService, createRoutingRiskService } from "./risk/service.js";
+import { JsonKvStore } from "./store/json-kv-store.js";
 import { JsonWatchStore } from "./store/json-watch-store.js";
+import { loadSecretKey } from "./store/secret-box.js";
 
 const token = process.env.TELEGRAM_BOT_TOKEN;
 if (!token) {
@@ -24,8 +27,18 @@ const risk = createRoutingRiskService({
   isDemo: replay.demo.isDemo,
 });
 const watches = new JsonWatchStore(join(dataDir, "watches.json"));
-const qa = createKeywordQa({ risk, watches });
-const { bot, alertSink } = createBot({ token, risk, watches, demo: replay.demo, qa });
+// BYOK LLM is optional: without LIQPILOT_SECRET the keyword router answers everything.
+const llmSecret = process.env.LIQPILOT_SECRET;
+const llm = llmSecret?.trim()
+  ? { store: new JsonKvStore<LlmConfig>(join(dataDir, "llm.json")), secretKey: loadSecretKey(llmSecret) }
+  : undefined;
+if (!llm) console.warn("LIQPILOT_SECRET is not set: /setllm is disabled, keyword Q&A only.");
+const qa = createKeywordQa({
+  risk,
+  watches,
+  answerer: llm ? createLlmAnswerer({ ...llm, risk, watches }) : undefined,
+});
+const { bot, alertSink } = createBot({ token, risk, watches, demo: replay.demo, qa, llm });
 
 const alerts = startAlertLoop({
   watches,
@@ -51,6 +64,8 @@ await bot.api.setMyCommands([
   { command: "demo", description: "Play a 3-minute liquidation scenario" },
   { command: "list", description: "Wallets you watch" },
   { command: "liqs", description: "Past liquidations" },
+  { command: "setllm", description: "Use your own LLM key (private chat)" },
+  { command: "llm", description: "Show your LLM settings" },
   { command: "help", description: "How to use liqpilot" },
 ]);
 await bot.start({
