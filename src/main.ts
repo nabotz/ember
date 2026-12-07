@@ -1,5 +1,7 @@
 // Composition root: wires data sources, risk, storage, Q&A, bot and alerts.
 import "dotenv/config";
+import { installLogRedaction } from "./log-redact.js";
+installLogRedaction();
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { startDigest, type DigestScheduler } from "./alerts/digest.js";
@@ -109,8 +111,31 @@ const shutdown = () => {
 process.once("SIGINT", shutdown);
 process.once("SIGTERM", shutdown);
 
-await bot.api.setMyCommands(BOT_COMMANDS);
-await bot.start({
-  drop_pending_updates: true,
-  onStart: (me) => console.log(`ember running as @${me.username}; polling every ${pollMs}ms`),
-});
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+// The command menu is cosmetic: never let a network blip at startup kill the bot.
+void (async () => {
+  for (let attempt = 1; attempt <= 5; attempt++) {
+    try {
+      await bot.api.setMyCommands(BOT_COMMANDS);
+      return;
+    } catch (err) {
+      console.warn(`setMyCommands failed (attempt ${attempt}/5): ${(err as Error).message}`);
+      await sleep(5_000 * attempt);
+    }
+  }
+})();
+
+// Long polling: retry startup on network errors instead of exiting.
+for (let attempt = 1; ; attempt++) {
+  try {
+    await bot.start({
+      drop_pending_updates: true,
+      onStart: (me) => console.log(`ember running as @${me.username}; polling every ${pollMs}ms`),
+    });
+    break; // bot.stop() was called
+  } catch (err) {
+    console.error(`bot.start failed (attempt ${attempt}): ${(err as Error).message}`);
+    await sleep(Math.min(60_000, 5_000 * attempt));
+  }
+}
