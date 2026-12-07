@@ -27,10 +27,11 @@ export const BOT_COMMANDS: BotCommand[] = groups.flatMap(({ commands }) =>
 );
 
 export function formatHelp(): string {
-  return formatPanel("Commands", groups.flatMap(({ title, commands }) => [
+  const entries = groups.flatMap(({ title, commands }) => [
     `<b>${title}</b>`,
     ...commands.map(({ command, args, description }) =>
       `<code>/${command}${args ? ` ${escapeHtml(args)}` : ""}</code> · ${description}`,
     ),
-  ]));
+  ]);
+  return formatPanel("Commands", [...entries, "", "Read-only: no wallet connect, no signing."]);
 }

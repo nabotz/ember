@@ -1,4 +1,4 @@
-import { answerKeyword } from "./router.js";
+import { answerKeyword, routeIntent } from "./router.js";
 import type { ToolContext } from "./tools.js";
 import { WalletSelectionError } from "./wallets.js";
 
@@ -15,11 +15,16 @@ export type Answerer = (ctx: QaContext, text: string) => string | null | Promise
 export function createKeywordQa(deps: Omit<ToolContext, "chatId"> & { answerer?: Answerer }): QaEngine {
   return {
     async answer(ctx, text) {
-      try {
-        const answer = await deps.answerer?.(ctx, text);
-        if (answer != null) return answer;
-      } catch {
-        // Keep the keyword path available if an optional answerer fails.
+      if (deps.answerer && routeIntent(text).kind !== "safety") {
+        try {
+          const answer = await deps.answerer(ctx, text);
+          if (answer != null) {
+            return answer.replace(/([+−-]?\d+(?:\.\d+)?)\s*σ/gu, "$1× a typical day's move")
+              .replaceAll("σ", "daily volatility");
+          }
+        } catch {
+          // Keep the keyword path available if an optional answerer fails.
+        }
       }
 
       try {

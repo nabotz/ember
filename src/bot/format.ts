@@ -12,7 +12,7 @@ import type {
   StressRow,
   WhatIfResult,
 } from "../core/types.js";
-import { formatSafetyPlanLine, isAtSafetyTarget } from "../qa/safety-reply.js";
+import { formatDailyMove, formatSafetyPlanLine, isAtSafetyTarget } from "../qa/safety-reply.js";
 import { shortAuthority, type WalletSelection } from "../qa/wallets.js";
 import type { RadarEntry } from "../radar/radar.js";
 
@@ -61,8 +61,8 @@ function levelLine(level: AlertLevel): string {
   return `${levelDot[level]} <b>${level.toUpperCase()}</b>`;
 }
 
-export function formatPanel(title: string, lines: readonly string[], footer = "Phoenix · Read-only"): string {
-  return [`<b>Ember</b> · ${escapeHtml(title)}`, "", ...lines, "", `<i>${footer}</i>`].join("\n");
+export function formatPanel(title: string, lines: readonly string[], footer?: string): string {
+  return [`<b>Ember</b> · ${escapeHtml(title)}`, "", ...lines, ...(footer ? ["", `<i>${footer}</i>`] : [])].join("\n");
 }
 
 function walletTitle(wallet: Wallet): string {
@@ -79,11 +79,11 @@ function signedFixed(value: number): string {
   return value.toFixed(1).replace("-", "−");
 }
 
-function distance(position?: PositionRisk): string {
+function distance(position?: PositionRisk, short = false): string {
   if (!position) return "—";
   const { distancePct, distanceSigma } = position;
   const pct = distancePct === null ? "" : `${signedFixed(distancePct * 100)}%`;
-  const sigma = distanceSigma === null ? "" : `${signedFixed(distanceSigma)}σ`;
+  const sigma = distanceSigma === null ? "" : formatDailyMove(distanceSigma, short);
   return [pct, sigma].filter(Boolean).join(" · ") || "—";
 }
 
@@ -114,7 +114,7 @@ function positionLines(position: PositionRisk, history: readonly PricePoint[] = 
   return [
     `<b>${displaySymbol(symbol)}</b> ${side} <code>${size.format(position.size)}</code>${account}${stopLoss}`,
     `Mark <code>${markPrice(mark)}</code>${chart ? ` <code>${chart}</code>` : ""} · Liq <code>${liq}</code>`,
-    `<code>${distanceBar(position)}</code> · <code>${distance(position)}</code>`,
+    `<code>${distanceBar(position)}</code> · <code>${distance(position, true)}</code>`,
   ];
 }
 
@@ -123,7 +123,9 @@ export function mutedUntilText(until = 0, now = Date.now()): string | undefined 
   return `Alerts muted until ${new Date(until).toISOString().slice(11, 16)} UTC`;
 }
 
-export function formatRiskCard(risk: AccountRisk, label?: string, history: History = {}, note?: string, mutedUntil?: number): string {
+export function formatRiskCard(
+  risk: AccountRisk, label?: string, history: History = {}, note?: string, mutedUntil?: number, action?: string,
+): string {
   const lines = [
     levelLine(risk.level),
     `Equity <code>${usd.format(risk.equityUsd)}</code> · Buffer <code>${usd.format(risk.bufferUsd)}</code>`,
@@ -135,6 +137,7 @@ export function formatRiskCard(risk: AccountRisk, label?: string, history: Histo
   }
   const hidden = risk.positions.length - riskPositionLimit;
   if (hidden > 0) lines.push(`+${hidden} more ${hidden === 1 ? "position" : "positions"}`);
+  if (action) lines.push("", escapeHtml(action));
   if (note) lines.push(note);
   return formatPanel(walletTitle({ authority: risk.authority, label }), lines, mutedUntilText(mutedUntil));
 }
@@ -145,15 +148,29 @@ const alertTitles: Record<AlertEvent["kind"], string> = {
   liquidated: "Liquidation detected",
 };
 
-export function formatRiskCaption(risk: AccountRisk, label?: string, note?: string, alert?: AlertEvent, mutedUntil?: number): string {
+export function formatRiskCaption(
+  risk: AccountRisk, label?: string, note?: string, alert?: AlertEvent, mutedUntil?: number, action?: string,
+): string {
   const position = risk.positions[0];
   return formatPanel(walletTitle({ authority: risk.authority, label }), [
     levelLine(alert?.level ?? risk.level),
     ...(alert ? [alertTitles[alert.kind]] : []),
     position ? `${displaySymbol(position.symbol)} liq distance <code>${distance(position)}</code>${position.hasStopLoss === false ? " · no stop-loss" : ""}` : "No open positions.",
     `Buffer <code>${usd.format(risk.bufferUsd)}</code>`,
+    ...(action ? ["", escapeHtml(action)] : []),
     ...(note ? [note] : []),
   ], mutedUntilText(mutedUntil));
+}
+
+export function formatRiskGlossary(): string {
+  return formatPanel("Risk glossary", [
+    "<b>Liq:</b> the price where Phoenix liquidates the position.",
+    "<b>Distance:</b> how far price must move to get there.",
+    "<b>× daily move:</b> that distance compared with the market's typical 24h move.",
+    "<b>Buffer:</b> collateral above maintenance margin.",
+    "<b>Levels:</b> watch / warning / danger / critical below 4× / 2.5× / 1.5× / 0.75× daily move.",
+    "<b>No stop-loss:</b> no stop-loss trigger is attached on Phoenix.",
+  ]);
 }
 
 export function formatCompactRisk(risk: AccountRisk, label?: string): string {
@@ -171,20 +188,21 @@ export function formatWatchRow(wallet: Wallet, risk?: AccountRisk, showDistance 
 
 export function formatRadar(entries: readonly RadarEntry[], now = Date.now()): string {
   const oldest = Math.min(...entries.map(({ at }) => at ?? Infinity));
-  const age = Number.isFinite(oldest) ? ` · ${Math.max(0, Math.floor((now - oldest) / 1_000))}s old` : "";
+  const age = Number.isFinite(oldest) ? `Data ${Math.max(0, Math.floor((now - oldest) / 1_000))}s old` : undefined;
   const rows = entries.slice(0, 5).flatMap(({ authority, level, closest, equityUsd }, index) => [
     `${index + 1}. ${formatWallet({ authority })} · ${levelLine(level)}`,
     `${displaySymbol(closest.symbol)} ${closest.side} · <code>${distance(closest)}</code> · Eq <code>${usd.format(equityUsd)}</code>`,
   ]);
-  return formatPanel("Radar", rows.length ? rows : ["No wallets with a known liquidation distance."], `Phoenix · Read-only${age}`);
+  return formatPanel("Radar", rows.length ? rows : ["No wallets with a known liquidation distance."], age);
 }
 
-export function formatAlert(event: AlertEvent, label?: string): string {
+export function formatAlert(event: AlertEvent, label?: string, action?: string): string {
   return formatPanel(walletTitle({ authority: event.authority, label }), [
     `<b>${alertTitles[event.kind]}</b>`,
     `${event.previousLevel.toUpperCase()} → ${levelLine(event.level)}`,
     ...(event.position ? positionLines(event.position) : []),
     `Buffer <code>${usd.format(event.risk.bufferUsd)}</code>`,
+    ...(action ? ["", escapeHtml(action)] : []),
   ]);
 }
 
@@ -273,17 +291,19 @@ export function formatWhatIf(result: WhatIfResult, label?: string): string {
     const next = after.positions.find((position) =>
       position.symbol === symbol && (previous === undefined || position.subaccountIndex === previous.subaccountIndex),
     );
-    return `${displaySymbol(symbol)} liq distance <code>${distance(previous)}</code> → <code>${distance(next)}</code>`;
+    const past = next?.distancePct != null && (next.distancePct < 0 || (next.distancePct === 0 && liquidated.includes(symbol)));
+    return `${displaySymbol(symbol)} liq distance <code>${distance(previous)}</code> → ${past ? "past liquidation" : `<code>${distance(next)}</code>`}`;
   });
+  const crossed = [...new Set(liquidated)];
   return formatPanel(walletTitle({ authority: before.authority, label }), [
     `<b>What-if</b> · ${changes.join(" · ")}`,
     `Risk ${before.level.toUpperCase()} → ${levelLine(after.level)}`,
     `Buffer <code>${usd.format(before.bufferUsd)}</code> → <code>${usd.format(after.bufferUsd)}</code>`,
     ...distances,
-    liquidated.length
-      ? `Crosses liquidation threshold · ${liquidated.slice(0, 3).map(displaySymbol).join(", ")}${liquidated.length > 3 ? ` +${liquidated.length - 3}` : ""}`
+    crossed.length
+      ? `${crossed.slice(0, 3).map(displaySymbol).join(", ")}${crossed.length > 3 ? ` and ${crossed.length - 3} more` : ""} would be liquidated.`
       : "No liquidation thresholds crossed.",
-  ], "Simulated · Read-only");
+  ]);
 }
 
 function stressTable(rows: StressRow[], portfolio: boolean, maxSymbols: number): string[] {
