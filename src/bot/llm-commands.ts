@@ -5,7 +5,7 @@ import { ProviderError } from "../qa/llm/http.js";
 import type { LlmSettingsDeps } from "../qa/llm/index.js";
 import { validateLlmCredentials } from "../qa/llm/providers.js";
 
-const privateOnly = "Use this command in a private chat with liqpilot.";
+const privateOnly = "Use this command in a private chat with Ember.";
 const unavailable = "LLM setup is unavailable on this bot.";
 const usage = [
   "Use /setllm <openai|openrouter|deepseek|anthropic> <model> <apiKey>",

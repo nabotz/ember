@@ -15,7 +15,7 @@ const definitions = Object.values(tools).map(({ name, description, input }) => {
 });
 
 export function createMcpServer(risk: RiskService): Server {
-  const server = new Server({ name: "liqpilot", version: "0.1.0" }, { capabilities: { tools: {} } });
+  const server = new Server({ name: "ember", version: "0.1.0" }, { capabilities: { tools: {} } });
   server.setRequestHandler(ListToolsRequestSchema, () => ({ tools: definitions }));
   server.setRequestHandler(CallToolRequestSchema, async ({ params }) => {
     function toolError(text: string) {
@@ -23,7 +23,7 @@ export function createMcpServer(risk: RiskService): Server {
     }
 
     const tool = findTool(params.name);
-    if (!tool) return toolError("Unknown liqpilot tool.");
+    if (!tool) return toolError("Unknown Ember tool.");
     try {
       const result = await tool.run({ risk }, params.arguments ?? {});
       return { content: [{ type: "text" as const, text: JSON.stringify(result) }] };

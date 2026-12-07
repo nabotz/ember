@@ -12,7 +12,7 @@ interface Settings {
 let dir: string;
 
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), "liqpilot-kv-"));
+  dir = await mkdtemp(join(tmpdir(), "ember-kv-"));
 });
 
 afterEach(async () => {

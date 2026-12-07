@@ -80,9 +80,9 @@ describe("loadSecretKey", () => {
   });
 
   it("throws a clear error when the value is missing", () => {
-    expect(() => loadSecretKey(undefined)).toThrow(/LIQPILOT_SECRET is not set/);
-    expect(() => loadSecretKey("")).toThrow(/LIQPILOT_SECRET is not set/);
-    expect(() => loadSecretKey("   ")).toThrow(/LIQPILOT_SECRET is not set/);
+    expect(() => loadSecretKey(undefined)).toThrow(/EMBER_SECRET is not set/);
+    expect(() => loadSecretKey("")).toThrow(/EMBER_SECRET is not set/);
+    expect(() => loadSecretKey("   ")).toThrow(/EMBER_SECRET is not set/);
   });
 
   it("throws on a bad value", () => {

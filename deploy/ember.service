@@ -1,28 +1,28 @@
 [Unit]
-Description=liqpilot - Phoenix perps liquidation & funding copilot (Telegram bot)
+Description=Ember - Phoenix perps liquidation & funding copilot (Telegram bot)
 After=network-online.target
 Wants=network-online.target
 
 [Service]
 Type=simple
-User=liqpilot
-Group=liqpilot
-WorkingDirectory=/opt/liqpilot
-EnvironmentFile=/opt/liqpilot/.env
+User=ember
+Group=ember
+WorkingDirectory=/opt/ember
+EnvironmentFile=/opt/ember/.env
 ExecStart=/usr/bin/npx tsx src/main.ts
 Restart=always
 RestartSec=5
 KillSignal=SIGINT
 TimeoutStopSec=20
-StandardOutput=append:/opt/liqpilot/logs/liqpilot.out.log
-StandardError=append:/opt/liqpilot/logs/liqpilot.err.log
+StandardOutput=append:/opt/ember/logs/ember.out.log
+StandardError=append:/opt/ember/logs/ember.err.log
 
 # Hardening: the bot only reads the Phoenix API and writes its own data dir.
 NoNewPrivileges=true
 PrivateTmp=true
 ProtectSystem=full
 ProtectHome=true
-ReadWritePaths=/opt/liqpilot/logs /opt/liqpilot/data
+ReadWritePaths=/opt/ember/logs /opt/ember/data
 
 [Install]
 WantedBy=multi-user.target

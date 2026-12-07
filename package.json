@@ -1,5 +1,5 @@
 {
-  "name": "liqpilot",
+  "name": "ember-perps",
   "version": "0.1.0",
   "description": "Read-only liquidation & funding copilot for Phoenix perps traders (Telegram bot)",
   "private": true,

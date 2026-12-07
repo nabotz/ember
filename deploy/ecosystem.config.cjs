@@ -1,4 +1,4 @@
-// pm2 process file for liqpilot.
+// pm2 process file for Ember.
 //
 //   pm2 start deploy/ecosystem.config.cjs
 //   pm2 save
@@ -8,7 +8,7 @@
 module.exports = {
   apps: [
     {
-      name: "liqpilot",
+      name: "ember",
       cwd: __dirname + "/..",
       script: "npx",
       args: "tsx src/main.ts",
@@ -18,8 +18,8 @@ module.exports = {
       restart_delay: 5000,
       kill_timeout: 5000,
       max_memory_restart: "512M",
-      out_file: "./logs/liqpilot.out.log",
-      error_file: "./logs/liqpilot.err.log",
+      out_file: "./logs/ember.out.log",
+      error_file: "./logs/ember.err.log",
       merge_logs: true,
       time: true,
       env: {

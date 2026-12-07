@@ -15,7 +15,7 @@ const secretKey = Buffer.alloc(32, 9);
 const apiKey = "provider-test-key";
 let dir: string;
 
-beforeEach(async () => { dir = await mkdtemp(join(tmpdir(), "liqpilot-answerer-")); });
+beforeEach(async () => { dir = await mkdtemp(join(tmpdir(), "ember-answerer-")); });
 afterEach(async () => { await rm(dir, { recursive: true, force: true }); });
 
 async function setup(preset: "openai" | "anthropic") {

@@ -19,7 +19,7 @@ function setup(llm?: LlmSettingsDeps) {
   const qa = { answer: vi.fn().mockResolvedValue("Status <unsafe> & ready") };
   const { bot, alertSink } = createBot({ token: "123:test-token", risk, watches, demo, qa, llm });
   bot.botInfo = {
-    id: 123, is_bot: true, first_name: "liqpilot", username: "liqpilot_test_bot",
+    id: 123, is_bot: true, first_name: "ember", username: "ember_test_bot",
     can_join_groups: false, can_read_all_group_messages: false, supports_guest_queries: false,
     supports_inline_queries: false, needs_inline_query_location: false, can_connect_to_business: false,
     has_main_web_app: false, has_topics_enabled: false, allows_users_to_create_topics: false,
@@ -90,7 +90,7 @@ function button(message: SentMessage, text: string): string {
   return found.callback_data;
 }
 
-describe("liqpilot Telegram bot", () => {
+describe("ember Telegram bot", () => {
   it("onboards users and saves a watch only after a successful lookup", async () => {
     const { say, click, risk, watches } = setup();
     const lookup = vi.spyOn(risk, "getRisk");
@@ -188,7 +188,7 @@ describe("BYOK Telegram commands", () => {
   const apiKey = "secret-test-1234";
 
   it("deletes the key message before validation, saves it encrypted per chat, and removes it on request", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "liqpilot-commands-"));
+    const dir = await mkdtemp(join(tmpdir(), "ember-commands-"));
     try {
       const store = new JsonKvStore<LlmConfig>(join(dir, "llm.json"));
       const secretKey = Buffer.alloc(32, 5);
@@ -227,7 +227,7 @@ describe("BYOK Telegram commands", () => {
   });
 
   it("refuses a group command and asks the user to delete their key when Telegram cannot", async () => {
-    const dir = await mkdtemp(join(tmpdir(), "liqpilot-commands-"));
+    const dir = await mkdtemp(join(tmpdir(), "ember-commands-"));
     try {
       const store = new JsonKvStore<LlmConfig>(join(dir, "llm.json"));
       const fetch = vi.fn<typeof globalThis.fetch>();

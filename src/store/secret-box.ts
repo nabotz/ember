@@ -69,7 +69,7 @@ export function loadSecretKey(envValue: string | undefined): Buffer {
   const raw = envValue?.trim();
   if (!raw) {
     throw new Error(
-      "LIQPILOT_SECRET is not set; generate one with: node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"",
+      "EMBER_SECRET is not set; generate one with: node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\"",
     );
   }
 
@@ -84,6 +84,6 @@ export function loadSecretKey(envValue: string | undefined): Buffer {
   }
 
   throw new Error(
-    `LIQPILOT_SECRET must be 64 hex characters or base64 encoding exactly ${KEY_BYTES} bytes; got ${raw.length} characters`,
+    `EMBER_SECRET must be 64 hex characters or base64 encoding exactly ${KEY_BYTES} bytes; got ${raw.length} characters`,
   );
 }

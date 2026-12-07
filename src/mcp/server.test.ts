@@ -6,7 +6,7 @@ import { expect, it } from "vitest";
 import { tools } from "../qa/tools.js";
 
 it("serves the shared registry over stdio and requires an address for replay or live lookups", async () => {
-  const client = new Client({ name: "liqpilot-test", version: "0.1.0" });
+  const client = new Client({ name: "ember-test", version: "0.1.0" });
   const transport = new StdioClientTransport({
     command: process.execPath,
     args: [

@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
-# Idempotent VPS setup for liqpilot on Ubuntu/Debian.
+# Idempotent VPS setup for Ember on Ubuntu/Debian.
 #
-#   curl -fsSL https://raw.githubusercontent.com/<you>/liqpilot/main/deploy/setup-vps.sh | sudo bash -s -- <repo-url>
+#   curl -fsSL https://raw.githubusercontent.com/<you>/ember/main/deploy/setup-vps.sh | sudo bash -s -- <repo-url>
 # or, after cloning the repo:
 #   sudo bash deploy/setup-vps.sh <repo-url>
 #
@@ -9,8 +9,8 @@
 # the latest commit before restarting the bot.
 set -euo pipefail
 
-APP_NAME="liqpilot"
-APP_DIR="/opt/liqpilot"
+APP_NAME="ember"
+APP_DIR="/opt/ember"
 REPO_URL="${1:-}"
 NODE_MAJOR_MIN=22
 
@@ -94,7 +94,7 @@ fi
 pm2 save
 
 if [[ "$ENV_CREATED" -eq 1 ]]; then
-  warn "ACTION REQUIRED: fill in $APP_DIR/.env (TELEGRAM_BOT_TOKEN, LIQPILOT_SECRET),"
+  warn "ACTION REQUIRED: fill in $APP_DIR/.env (TELEGRAM_BOT_TOKEN, EMBER_SECRET),"
   warn "then apply it with: pm2 restart $APP_NAME"
   warn "generate the secret with:"
   warn "  node -e \"console.log(require('crypto').randomBytes(32).toString('hex'))\""
@@ -108,8 +108,8 @@ pm2 startup || warn "could not detect init system; run 'pm2 startup' manually"
 
 cat <<EOF
 
-liqpilot is installed at $APP_DIR
-  logs:    pm2 logs $APP_NAME        (or tail -f $APP_DIR/logs/liqpilot.out.log)
+Ember is installed at $APP_DIR
+  logs:    pm2 logs $APP_NAME        (or tail -f $APP_DIR/logs/ember.out.log)
   env:     $APP_DIR/.env
   update:  sudo bash $APP_DIR/deploy/setup-vps.sh $REPO_URL
 

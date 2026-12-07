@@ -86,7 +86,7 @@ function chatId(ctx: Context): number {
 export function createBot({ token, risk, watches, demo, qa, llm }: BotDeps): { bot: Bot; alertSink: AlertSink } {
   const bot = new Bot(token);
 
-  bot.catch(({ ctx }) => console.error(`[liqpilot] Failed to process Telegram update ${ctx.update.update_id}.`));
+  bot.catch(({ ctx }) => console.error(`[ember] Failed to process Telegram update ${ctx.update.update_id}.`));
   bot.use(async (ctx, next) => {
     try {
       await next();
@@ -117,12 +117,12 @@ export function createBot({ token, risk, watches, demo, qa, llm }: BotDeps): { b
   }
 
   bot.command("start", (ctx) => ctx.reply(
-    "<b>liqpilot</b> watches liquidation risk and funding for Phoenix perps.\n\nRead-only. No wallet connect and no signing.",
+    "<b>Ember</b> watches liquidation risk and funding for Phoenix perps.\n\nRead-only. No wallet connect and no signing.",
     { ...html, reply_markup: new InlineKeyboard().text("Watch a wallet", "onboard:watch").text("Try the demo", "onboard:demo") },
   ));
 
   bot.command("help", (ctx) => ctx.reply([
-    "<b>liqpilot commands</b>",
+    "<b>Ember commands</b>",
     "<code>/watch &lt;address&gt; [label]</code> · Watch a public wallet",
     "<code>/unwatch &lt;address or label&gt;</code> · Remove a watch",
     "<code>/list</code> · Show watched wallets",
@@ -284,7 +284,7 @@ export function createBot({ token, risk, watches, demo, qa, llm }: BotDeps): { b
         });
       } catch (error) {
         if (!(error instanceof GrammyError) || error.error_code !== 403) throw error;
-        console.warn(`[liqpilot] Telegram chat ${chatId} refused an alert (403).`);
+        console.warn(`[ember] Telegram chat ${chatId} refused an alert (403).`);
       }
     },
   };

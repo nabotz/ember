@@ -1,17 +1,17 @@
-# liqpilot MCP
+# Ember MCP
 
-Run `npm ci` in the liqpilot checkout. The stdio server runs locally with Node.js 22 or later and needs no Telegram token, wallet connection, or LLM key.
+Run `npm ci` in the Ember checkout. The stdio server runs locally with Node.js 22 or later and needs no Telegram token, wallet connection, or LLM key.
 
-Add this entry to `claude_desktop_config.json` in Claude Desktop (Settings → Developer → Edit Config), or to `.mcp.json` at the root of your Claude Code project. Replace `/absolute/path/to/liqpilot` in both arguments with the checkout path. On Windows, use forward slashes in paths such as `C:/projects/liqpilot`. Restart Claude Desktop after saving. [Claude Desktop setup](https://modelcontextprotocol.io/docs/develop/connect-local-servers) · [Claude Code setup](https://code.claude.com/docs/en/mcp)
+Add this entry to `claude_desktop_config.json` in Claude Desktop (Settings → Developer → Edit Config), or to `.mcp.json` at the root of your Claude Code project. Replace `/absolute/path/to/ember` in both arguments with the checkout path. On Windows, use forward slashes in paths such as `C:/projects/ember`. Restart Claude Desktop after saving. [Claude Desktop setup](https://modelcontextprotocol.io/docs/develop/connect-local-servers) · [Claude Code setup](https://code.claude.com/docs/en/mcp)
 
 ```json
 {
   "mcpServers": {
-    "liqpilot": {
+    "ember": {
       "command": "node",
       "args": [
-        "/absolute/path/to/liqpilot/node_modules/tsx/dist/cli.mjs",
-        "/absolute/path/to/liqpilot/src/mcp/server.ts"
+        "/absolute/path/to/ember/node_modules/tsx/dist/cli.mjs",
+        "/absolute/path/to/ember/src/mcp/server.ts"
       ]
     }
   }

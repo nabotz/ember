@@ -27,12 +27,12 @@ const risk = createRoutingRiskService({
   isDemo: replay.demo.isDemo,
 });
 const watches = new JsonWatchStore(join(dataDir, "watches.json"));
-// BYOK LLM is optional: without LIQPILOT_SECRET the keyword router answers everything.
-const llmSecret = process.env.LIQPILOT_SECRET;
+// BYOK LLM is optional: without EMBER_SECRET the keyword router answers everything.
+const llmSecret = process.env.EMBER_SECRET;
 const llm = llmSecret?.trim()
   ? { store: new JsonKvStore<LlmConfig>(join(dataDir, "llm.json")), secretKey: loadSecretKey(llmSecret) }
   : undefined;
-if (!llm) console.warn("LIQPILOT_SECRET is not set: /setllm is disabled, keyword Q&A only.");
+if (!llm) console.warn("EMBER_SECRET is not set: /setllm is disabled, keyword Q&A only.");
 const qa = createKeywordQa({
   risk,
   watches,
@@ -66,9 +66,9 @@ await bot.api.setMyCommands([
   { command: "liqs", description: "Past liquidations" },
   { command: "setllm", description: "Use your own LLM key (private chat)" },
   { command: "llm", description: "Show your LLM settings" },
-  { command: "help", description: "How to use liqpilot" },
+  { command: "help", description: "How to use ember" },
 ]);
 await bot.start({
   drop_pending_updates: true,
-  onStart: (me) => console.log(`liqpilot running as @${me.username}; polling every ${pollMs}ms`),
+  onStart: (me) => console.log(`ember running as @${me.username}; polling every ${pollMs}ms`),
 });

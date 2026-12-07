@@ -9,7 +9,7 @@ let dir: string;
 let file: string;
 
 beforeEach(async () => {
-  dir = await mkdtemp(join(tmpdir(), "liqpilot-watch-"));
+  dir = await mkdtemp(join(tmpdir(), "ember-watch-"));
   file = join(dir, "watches.json");
 });
 

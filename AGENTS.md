@@ -1,7 +1,7 @@
 # AGENTS.md: rules for every agent working in this repo
 
 ## What we are building
-**liqpilot**: a read-only liquidation & funding copilot for **Phoenix perps** traders on Solana, delivered as a Telegram bot.
+**Ember**: a read-only liquidation & funding copilot for **Phoenix perps** traders on Solana, delivered as a Telegram bot.
 Hackathon project (Solana "Perps and Prediction Markets"). Hard deadline: **2026-12-09 04:00 WIB**. Working demo > breadth.
 
 - Watch any wallet (no wallet connect, no signing, ever).
