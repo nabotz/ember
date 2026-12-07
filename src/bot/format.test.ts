@@ -1,8 +1,8 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import type { AlertEvent, LiquidationEvent } from "../core/types.js";
+import type { AlertEvent, LiquidationEvent, RiskAnalysis } from "../core/types.js";
 import { criticalRisk, dangerRisk, okRisk } from "./fakes.js";
-import { formatAlert, formatFunding, formatLiquidations, formatRiskCaption, formatRiskCard, formatWhatIf } from "./format.js";
+import { formatAlert, formatFunding, formatLiquidations, formatRiskCaption, formatRiskCard, formatStress, formatWhatIf } from "./format.js";
 
 describe("Telegram formatters", () => {
   it("uses a neutral layout, a level dot, and proportional 10-cell distance bars", () => {
@@ -115,5 +115,87 @@ describe("Telegram formatters", () => {
     expect(formatted).toContain("<b>Liquidations</b>\n2026-08-13 UTC · <b>BTC</b>");
     expect(formatted).toContain("market order · liquidatee · <code>3sNK…tpy5</code>");
     expect(formatLiquidations(okRisk, [])).toContain("No liquidation history.");
+  });
+});
+
+describe("Stress formatter", () => {
+  const analysis: RiskAnalysis = {
+    authority: dangerRisk.authority,
+    at: dangerRisk.at,
+    stress: [
+      { label: "Every position 1σ against you", level: "critical", riskTier: "atRisk", bufferUsd: 141.79, liquidated: [] },
+      { label: "Every position 2σ against you", level: "critical", riskTier: "liquidatable", bufferUsd: 120.42, liquidated: ["BP"] },
+      { label: "Every position 3σ against you", level: "critical", riskTier: "liquidatable", bufferUsd: 99.04, liquidated: ["BP"] },
+      { label: "Crypto −10%", level: "critical", riskTier: "atRisk", bufferUsd: 153.58, liquidated: [] },
+    ],
+    safety: {
+      symbol: "BP", side: "short", targetLevel: "watch", targetDistancePct: 0.237, targetSigma: 2.5,
+      currentDistancePct: 0.124, addCollateralUsd: 10.86, reduceFraction: 0.33,
+    },
+    fundingDrift: { symbol: "BP", perDayUsd: -0.1, liqNow: 26.29, liqIn7d: 26.4 },
+    correlations: [{ a: "ANT", b: "BP", rho: 0.07, effect: "hedges" }],
+    exposure: [
+      { assetClass: "equities", longUsd: 0, shortUsd: 204 },
+      { assetClass: "crypto", longUsd: 107, shortUsd: 0 },
+    ],
+  };
+
+  it("shows the stress scenarios, target, funding drift, correlations and exposure", () => {
+    const text = formatStress(analysis, "<whale>");
+    expect(text).toContain("<b>Ember</b> · &lt;whale&gt; · Stress test");
+    expect(text).toContain("<b>If everything moves against you</b>");
+    expect(text).toContain("🔴 <code>2σ  CRITICAL  buffer $120.42  liq BP</code>");
+    expect(text).toContain("<b>Market moves</b>\n🔴 <code>Crypto −10%  CRITICAL  $153.58</code>");
+    expect(text).toContain("<b>To get BP back to WATCH</b> (2.5σ · 23.7% away, now 12.4%)");
+    expect(text).toContain("Add $10.86 USDC, or close 33% of BP (before fees).");
+    expect(text).toContain("Funding moves BP liq <code>26.29 → 26.40</code> in 7 days at the current rate.");
+    expect(text).toContain("<b>Correlation</b> (7d hourly) · ANT/BP <code>0.07</code> · hedges");
+    expect(text).toContain("<b>Exposure</b> · Equities short <code>$204</code> · Crypto long <code>$107</code>");
+    expect(text).toContain("Spot collateral and resting orders stay fixed.");
+  });
+
+  it("reports an already safe position and omits unavailable funding drift", () => {
+    const text = formatStress({
+      ...analysis, safety: { ...analysis.safety!, addCollateralUsd: 0, reduceFraction: 0 }, fundingDrift: null,
+    });
+    expect(text).toContain("BP is already at WATCH or better.");
+    expect(text).not.toContain("To get BP back to WATCH");
+    expect(text).not.toContain("Funding moves");
+  });
+
+  it("shows a full close when a partial close is insufficient and omits missing sigma", () => {
+    const text = formatStress({ ...analysis, safety: { ...analysis.safety!, reduceFraction: null, targetSigma: null } });
+    expect(text).toContain("Add $10.86 USDC, or close the position.");
+    expect(text).toContain("WATCH</b> (23.7% away, now 12.4%)");
+  });
+
+  it("shows one content line when there are no open positions", () => {
+    const text = formatStress({
+      ...analysis, stress: [], safety: null, fundingDrift: null, correlations: [], exposure: [],
+    }, "Empty");
+    expect(text).toBe("<b>Ember</b> · Empty · Stress test\n\nNo open positions.\n\n<i>Phoenix · Read-only</i>");
+  });
+
+  it("limits the tables to six rows and aligns the label, level and buffer columns", () => {
+    const first = analysis.stress[0]!;
+    const text = formatStress({
+      ...analysis,
+      stress: [...analysis.stress,
+        { ...first, label: "Equities −5%", level: "ok", bufferUsd: 1542.37 },
+        { ...first, label: "Commodities −5%", level: "warning", bufferUsd: -4 },
+        { ...first, label: "Hidden scenario" },
+      ],
+      correlations: [...analysis.correlations, ...analysis.correlations, ...analysis.correlations],
+    });
+    const rows = [...text.matchAll(/^[🟢🔵🟡🟠🔴] <code>(.*)<\/code>$/gmu)].map(([, line]) => line!);
+    expect(rows).toHaveLength(6);
+    expect(text).not.toContain("Hidden scenario");
+    expect(text.split("\n").length).toBeLessThanOrEqual(22);
+    for (const group of [rows.slice(0, 3), rows.slice(3)]) {
+      const levels = group.map((row) => row.search(/(?:OK|WARNING|CRITICAL)/u));
+      expect(new Set(levels).size).toBe(1);
+      const decimalPlaces = group.map((row) => row.indexOf("."));
+      expect(new Set(decimalPlaces).size).toBe(1);
+    }
   });
 });

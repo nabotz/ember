@@ -8,8 +8,11 @@ import type {
   MarketFunding,
   PositionRisk,
   PricePoint,
+  RiskAnalysis,
+  StressRow,
   WhatIfResult,
 } from "../core/types.js";
+import { formatSafetyPlanLine, isAtSafetyTarget } from "../qa/safety-reply.js";
 import { shortAuthority, type WalletSelection } from "../qa/wallets.js";
 import type { RadarEntry } from "../radar/radar.js";
 
@@ -23,6 +26,7 @@ const levelDot: Record<AlertLevel, string> = {
 const usd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD" });
 const priceFormat = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 6 });
 const regularPrice = new Intl.NumberFormat("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const wholeUsd = new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: 0 });
 const size = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 6 });
 const days = new Intl.NumberFormat("en-US", { maximumSignificantDigits: 3 });
 const shockPct = new Intl.NumberFormat("en-US", {
@@ -280,6 +284,75 @@ export function formatWhatIf(result: WhatIfResult, label?: string): string {
       ? `Crosses liquidation threshold · ${liquidated.slice(0, 3).map(displaySymbol).join(", ")}${liquidated.length > 3 ? ` +${liquidated.length - 3}` : ""}`
       : "No liquidation thresholds crossed.",
   ], "Simulated · Read-only");
+}
+
+function stressTable(rows: StressRow[], portfolio: boolean, maxSymbols: number): string[] {
+  const columns = rows.map((row) => ({
+    scenario: compact(portfolio ? (/^Every position ([123]σ) against you$/u.exec(row.label)?.[1] ?? row.label) : row.label, 18),
+    amount: usd.format(row.bufferUsd).replace("-", "−"),
+  }));
+  const labelWidth = Math.max(0, ...columns.map(({ scenario }) => scenario.length));
+  const amountWidth = Math.max(0, ...columns.map(({ amount }) => amount.length));
+  return rows.map(({ level, liquidated }, index) => {
+    const { scenario, amount } = columns[index]!;
+    const symbols = [...new Set(liquidated)];
+    const hidden = symbols.length - maxSymbols;
+    const liq = symbols.length
+      ? `  liq ${symbols.slice(0, maxSymbols).map((symbol) => compact(symbol, 10)).join(",")}${hidden > 0 ? ` +${hidden}` : ""}`
+      : "";
+    const line = `${scenario.padEnd(labelWidth)}  ${level.toUpperCase().padEnd(8)}  ${portfolio ? "buffer " : ""}${amount.padStart(amountWidth)}${liq}`;
+    return `${levelDot[level]} <code>${escapeHtml(line)}</code>`;
+  });
+}
+
+function stressRows(rows: StressRow[], maxSymbols: number): string[] {
+  const market = rows.slice(3);
+  return [
+    ...(rows.length ? ["<b>If everything moves against you</b>", ...stressTable(rows.slice(0, 3), true, maxSymbols)] : []),
+    ...(market.length ? ["<b>Market moves</b>", ...stressTable(market, false, maxSymbols)] : []),
+  ];
+}
+
+export function formatStress(analysis: RiskAnalysis, label?: string, caption = false): string {
+  const title = `${walletTitle({ authority: analysis.authority, label })} · Stress test`;
+  const rows = analysis.stress.slice(0, 6);
+  if (!rows.length) return formatPanel(title, ["No open positions."]);
+
+  const { safety, fundingDrift, correlations, exposure } = analysis;
+  const plan = safety ? escapeHtml(formatSafetyPlanLine({ ...safety, symbol: compact(safety.symbol, 18) })) : "Safety plan unavailable.";
+  const needsAction = safety && !isAtSafetyTarget(safety);
+  const target = needsAction ? `<b>To get ${displaySymbol(safety.symbol)} back to ${safety.targetLevel.toUpperCase()}</b>` : "";
+  const distances = needsAction
+    ? ` (${safety.targetSigma === null ? "" : `${signedFixed(safety.targetSigma)}σ · `}${signedFixed(safety.targetDistancePct * 100)}% away, now ${signedFixed(safety.currentDistancePct * 100)}%)`
+    : "";
+  const funding = fundingDrift
+    ? `Funding moves ${displaySymbol(fundingDrift.symbol)} liq <code>${markPrice(fundingDrift.liqNow)} → ${markPrice(fundingDrift.liqIn7d)}</code> in 7 days at the current rate.`
+    : "";
+  const pairs = correlations.slice(0, 3).map(({ a, b, rho, effect }) =>
+    `${displaySymbol(a)}/${displaySymbol(b)} <code>${rho.toFixed(2)}</code> · ${effect}`,
+  );
+  const exposureSides = exposure.flatMap(({ assetClass, longUsd, shortUsd }) => {
+    const name = assetClass === "fx" ? "FX" : assetClass[0]!.toUpperCase() + assetClass.slice(1);
+    return [
+      ...(longUsd > 0 ? [`${name} long <code>${wholeUsd.format(longUsd)}</code>`] : []),
+      ...(shortUsd > 0 ? [`${name} short <code>${wholeUsd.format(shortUsd)}</code>`] : []),
+    ];
+  });
+  const full = formatPanel(title, [
+    ...stressRows(rows, 2), "", ...(target ? [target + distances] : []), plan,
+    ...(funding ? ["", funding] : []),
+    ...(pairs.length || exposureSides.length ? [""] : []),
+    ...(pairs.length ? [`<b>Correlation</b> (7d hourly) · ${pairs[0]}`, ...pairs.slice(1)] : []),
+    ...(exposureSides.length ? [`<b>Exposure</b> · ${exposureSides.join(" · ")}`] : []),
+  ], "Moves apply together. Spot collateral and resting orders stay fixed.");
+  if (!caption || full.length <= 1024) return full;
+
+  const safetyLines = target ? [target, plan] : [plan];
+  for (let count = rows.length; count > 0; count--) {
+    const summary = formatPanel(title, [...stressRows(rows.slice(0, count), 1), "", ...safetyLines]);
+    if (summary.length <= 1024) return summary;
+  }
+  return formatPanel(title, safetyLines);
 }
 
 export function formatLiquidations(wallet: Wallet, events: LiquidationEvent[]): string {

@@ -22,6 +22,14 @@ const cases: [string, Intent][] = [
   ["am I safe", { kind: "safety" }],
   ["aman ga", { kind: "safety" }],
   ["aku aman nggak?", { kind: "safety" }],
+  ["stress", { kind: "stress" }],
+  ["stress test", { kind: "stress" }],
+  ["How much should I add?", { kind: "stress" }],
+  ["How do I get safe?", { kind: "stress" }],
+  ["What if everything drops 10%?", { kind: "stress" }],
+  ["berapa harus tambah", { kind: "stress" }],
+  ["biar aman", { kind: "stress" }],
+  ["kalau semua turun 10%", { kind: "stress" }],
   ["liquidation history", { kind: "liquidations" }],
   ["riwayat likuidasi", { kind: "liquidations" }],
   ["list my wallets", { kind: "wallets" }],
@@ -62,6 +70,19 @@ describe("createKeywordQa", () => {
     await expect(engine.answer(ctx, "am I safe")).resolves.toBe("First pass");
     await expect(engine.answer(ctx, "am I safe")).resolves.toContain("Account risk is DANGER");
     await expect(engine.answer(ctx, "hello")).resolves.toContain("What if SOL drops 10%?");
+  });
+
+  it("answers a safety target question using the plan and 2σ scenario", async () => {
+    const services = await deps();
+    const engine = createKeywordQa(services);
+    const analysis = await services.risk.analyze(dangerRisk.authority);
+    analysis.stress[1]!.liquidated = ["SOL"];
+    const analyze = vi.spyOn(services.risk, "analyze").mockResolvedValue(analysis);
+    await expect(engine.answer(ctx, "berapa harus tambah biar aman")).resolves.toBe(
+      "Target WATCH for SOL. Add $142.50 USDC, or close 35% of SOL (before fees).\n"
+      + "2σ against every position · CRITICAL · buffer $27.00 · liq SOL",
+    );
+    expect(analyze).toHaveBeenCalledExactlyOnceWith(dangerRisk.authority);
   });
 
   it("gives onboarding help when a question needs a wallet and the chat has no watches", async () => {
