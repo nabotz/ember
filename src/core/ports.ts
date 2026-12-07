@@ -54,3 +54,14 @@ export interface WatchStore {
 export interface AlertSink {
   send(chatId: number, event: AlertEvent): Promise<void>;
 }
+
+/**
+ * Replay sessions for /demo. Each chat gets its own scenario clock, exposed as
+ * a pseudo-authority ("demo:<chatId>") that RiskService resolves to the
+ * replay source. The bot never touches replay data directly.
+ */
+export interface DemoControl {
+  /** Starts (or restarts from t=0) a replay session; returns the authority to watch. */
+  start(chatId: number): string;
+  isDemo(authority: string): boolean;
+}
