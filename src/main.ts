@@ -2,8 +2,11 @@
 import "dotenv/config";
 import { readFile } from "node:fs/promises";
 import { join } from "node:path";
+import { startDigest, type DigestScheduler } from "./alerts/digest.js";
 import { startAlertLoop } from "./alerts/loop.js";
+import { BOT_COMMANDS } from "./bot/commands.js";
 import { createBot } from "./bot/index.js";
+import { createMarketService } from "./data/markets.js";
 import { createLiveSource } from "./data/phoenix-source.js";
 import { createReplay } from "./data/replay-source.js";
 import { discoverAuthorities } from "./discover/discover.js";
@@ -14,6 +17,7 @@ import { createLlmAnswerer, type LlmConfig } from "./qa/llm/index.js";
 import { createRiskService, createRoutingRiskService } from "./risk/service.js";
 import { JsonKvStore } from "./store/json-kv-store.js";
 import { JsonWatchStore } from "./store/json-watch-store.js";
+import { JsonSettingsStore } from "./store/settings-store.js";
 import { loadSecretKey } from "./store/secret-box.js";
 
 const token = process.env.TELEGRAM_BOT_TOKEN;
@@ -31,6 +35,8 @@ const risk = createRoutingRiskService({
   isDemo: replay.demo.isDemo,
 });
 const watches = new JsonWatchStore(join(dataDir, "watches.json"));
+const settings = new JsonSettingsStore(join(dataDir, "settings.json"));
+const markets = createMarketService({ apiUrl: process.env.PHOENIX_API_URL });
 
 // Liquidation radar: real Phoenix wallets, ranked by distance to liquidation.
 // Discovery accumulates wallets in the background; the seed makes a fresh deploy non-empty.
@@ -62,7 +68,27 @@ const qa = createKeywordQa({
   watches,
   answerer: llm ? createLlmAnswerer({ ...llm, risk, watches }) : undefined,
 });
-const { bot, alertSink } = createBot({ token, risk, watches, demo: replay.demo, qa, llm, radar, cards: createCardRenderer() });
+// The bot needs the digest's preview and the digest needs the bot's sink; the closure breaks the cycle.
+let digestScheduler: DigestScheduler | undefined;
+const { bot, alertSink, digestSink } = createBot({
+  token,
+  risk,
+  watches,
+  demo: replay.demo,
+  qa,
+  llm,
+  radar,
+  cards: createCardRenderer(),
+  settings,
+  markets,
+  digest: {
+    preview: (chatId) => {
+      if (!digestScheduler) throw new Error("digest not started");
+      return digestScheduler.preview(chatId);
+    },
+  },
+});
+digestScheduler = startDigest({ watches, risk, settings, sink: digestSink });
 
 const alerts = startAlertLoop({
   watches,
@@ -71,9 +97,11 @@ const alerts = startAlertLoop({
   isDemo: replay.demo.isDemo,
   intervalMs: pollMs,
   demoIntervalMs: 5_000,
+  isMuted: async (chatId) => (await settings.get(chatId)).mutedUntil > Date.now(),
 });
 
 const shutdown = () => {
+  digestScheduler?.stop();
   radar.stop();
   alerts.stop();
   void bot.stop();
@@ -81,19 +109,7 @@ const shutdown = () => {
 process.once("SIGINT", shutdown);
 process.once("SIGTERM", shutdown);
 
-await bot.api.setMyCommands([
-  { command: "status", description: "Risk card for your watched wallet" },
-  { command: "watch", description: "Watch a Phoenix wallet: /watch <address> [label]" },
-  { command: "funding", description: "Funding paid/received, 24h and 7d" },
-  { command: "whatif", description: "Simulate a move: /whatif SOL -10" },
-  { command: "demo", description: "Play a 3-minute liquidation scenario" },
-  { command: "radar", description: "Phoenix wallets closest to liquidation now" },
-  { command: "list", description: "Wallets you watch" },
-  { command: "liqs", description: "Past liquidations" },
-  { command: "setllm", description: "Use your own LLM key (private chat)" },
-  { command: "llm", description: "Show your LLM settings" },
-  { command: "help", description: "How to use ember" },
-]);
+await bot.api.setMyCommands(BOT_COMMANDS);
 await bot.start({
   drop_pending_updates: true,
   onStart: (me) => console.log(`ember running as @${me.username}; polling every ${pollMs}ms`),
