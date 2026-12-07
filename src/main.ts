@@ -1,11 +1,14 @@
 // Composition root: wires data sources, risk, storage, Q&A, bot and alerts.
 import "dotenv/config";
+import { readFile } from "node:fs/promises";
 import { join } from "node:path";
 import { startAlertLoop } from "./alerts/loop.js";
 import { createBot } from "./bot/index.js";
 import { createLiveSource } from "./data/phoenix-source.js";
 import { createReplay } from "./data/replay-source.js";
+import { discoverAuthorities } from "./discover/discover.js";
 import { createKeywordQa } from "./qa/index.js";
+import { createRadar } from "./radar/radar.js";
 import { createLlmAnswerer, type LlmConfig } from "./qa/llm/index.js";
 import { createRiskService, createRoutingRiskService } from "./risk/service.js";
 import { JsonKvStore } from "./store/json-kv-store.js";
@@ -27,6 +30,26 @@ const risk = createRoutingRiskService({
   isDemo: replay.demo.isDemo,
 });
 const watches = new JsonWatchStore(join(dataDir, "watches.json"));
+
+// Liquidation radar: real Phoenix wallets, ranked by distance to liquidation.
+// Discovery accumulates wallets in the background; the seed makes a fresh deploy non-empty.
+const radarSeed: string[] = JSON.parse(await readFile(new URL("../fixtures/radar-seed.json", import.meta.url), "utf8"));
+const radarPdaCache = new JsonKvStore<string>(join(dataDir, "radar-pda-authority-cache.json"));
+const radar = createRadar({
+  risk,
+  walletsStore: new JsonKvStore<{ firstSeen: number; lastSeen: number }>(join(dataDir, "radar-wallets.json")),
+  seed: radarSeed,
+  discover: () =>
+    discoverAuthorities({
+      apiUrl: process.env.PHOENIX_API_URL ?? "https://perp-api.phoenix.trade",
+      rpcUrl: process.env.SOLANA_RPC_URL?.trim() || "https://api.mainnet-beta.solana.com",
+      symbols: ["SOL", "BTC", "ETH", "ANT", "HYPE"],
+      fillsPerMarket: 30,
+      cache: radarPdaCache,
+    }),
+  log: (message) => console.warn(`[ember] ${message}`),
+});
+radar.start();
 // BYOK LLM is optional: without EMBER_SECRET the keyword router answers everything.
 const llmSecret = process.env.EMBER_SECRET;
 const llm = llmSecret?.trim()
@@ -38,7 +61,7 @@ const qa = createKeywordQa({
   watches,
   answerer: llm ? createLlmAnswerer({ ...llm, risk, watches }) : undefined,
 });
-const { bot, alertSink } = createBot({ token, risk, watches, demo: replay.demo, qa, llm });
+const { bot, alertSink } = createBot({ token, risk, watches, demo: replay.demo, qa, llm, radar });
 
 const alerts = startAlertLoop({
   watches,
@@ -50,6 +73,7 @@ const alerts = startAlertLoop({
 });
 
 const shutdown = () => {
+  radar.stop();
   alerts.stop();
   void bot.stop();
 };
@@ -62,6 +86,7 @@ await bot.api.setMyCommands([
   { command: "funding", description: "Funding paid/received, 24h and 7d" },
   { command: "whatif", description: "Simulate a move: /whatif SOL -10" },
   { command: "demo", description: "Play a 3-minute liquidation scenario" },
+  { command: "radar", description: "Phoenix wallets closest to liquidation now" },
   { command: "list", description: "Wallets you watch" },
   { command: "liqs", description: "Past liquidations" },
   { command: "setllm", description: "Use your own LLM key (private chat)" },
