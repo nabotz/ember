@@ -36,7 +36,7 @@ export function selectWallet(watches: Watch[], selector?: string): WalletSelecti
   if (watch) return { authority: watch.authority, label: watch.label, watched: true };
   if (selector && isWalletAddress(selector)) return { authority: selector, watched: false };
   throw new WalletSelectionError(selector
-    ? "I couldn't find that wallet. Use /list to see your watches."
+    ? "I couldn't find that wallet. Use /wallets to see your watches."
     : "You're not watching any wallets yet. Use /watch <address> or try /demo.");
 }
 

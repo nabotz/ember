@@ -2,8 +2,10 @@ import type {
   AccountRisk,
   AlertEvent,
   AlertLevel,
+  Digest,
   FundingSummary,
   LiquidationEvent,
+  MarketFunding,
   PositionRisk,
   PricePoint,
   WhatIfResult,
@@ -104,14 +106,20 @@ function positionLines(position: PositionRisk, history: readonly PricePoint[] = 
   const account = subaccountIndex > 0 ? ` · isolated ${subaccountIndex}` : "";
   const liq = liquidationPrice === null ? "—" : markPrice(liquidationPrice);
   const chart = sparkline(history);
+  const stopLoss = position.hasStopLoss === false ? " · no stop-loss" : "";
   return [
-    `<b>${displaySymbol(symbol)}</b> ${side} <code>${size.format(position.size)}</code>${account}`,
+    `<b>${displaySymbol(symbol)}</b> ${side} <code>${size.format(position.size)}</code>${account}${stopLoss}`,
     `Mark <code>${markPrice(mark)}</code>${chart ? ` <code>${chart}</code>` : ""} · Liq <code>${liq}</code>`,
     `<code>${distanceBar(position)}</code> · <code>${distance(position)}</code>`,
   ];
 }
 
-export function formatRiskCard(risk: AccountRisk, label?: string, history: History = {}, note?: string): string {
+export function mutedUntilText(until = 0, now = Date.now()): string | undefined {
+  if (until <= now) return undefined;
+  return `Alerts muted until ${new Date(until).toISOString().slice(11, 16)} UTC`;
+}
+
+export function formatRiskCard(risk: AccountRisk, label?: string, history: History = {}, note?: string, mutedUntil?: number): string {
   const lines = [
     levelLine(risk.level),
     `Equity <code>${usd.format(risk.equityUsd)}</code> · Buffer <code>${usd.format(risk.bufferUsd)}</code>`,
@@ -124,7 +132,7 @@ export function formatRiskCard(risk: AccountRisk, label?: string, history: Histo
   const hidden = risk.positions.length - riskPositionLimit;
   if (hidden > 0) lines.push(`+${hidden} more ${hidden === 1 ? "position" : "positions"}`);
   if (note) lines.push(note);
-  return formatPanel(walletTitle({ authority: risk.authority, label }), lines);
+  return formatPanel(walletTitle({ authority: risk.authority, label }), lines, mutedUntilText(mutedUntil));
 }
 
 const alertTitles: Record<AlertEvent["kind"], string> = {
@@ -133,19 +141,28 @@ const alertTitles: Record<AlertEvent["kind"], string> = {
   liquidated: "Liquidation detected",
 };
 
-export function formatRiskCaption(risk: AccountRisk, label?: string, note?: string, alert?: AlertEvent): string {
+export function formatRiskCaption(risk: AccountRisk, label?: string, note?: string, alert?: AlertEvent, mutedUntil?: number): string {
   const position = risk.positions[0];
   return formatPanel(walletTitle({ authority: risk.authority, label }), [
     levelLine(alert?.level ?? risk.level),
     ...(alert ? [alertTitles[alert.kind]] : []),
-    position ? `${displaySymbol(position.symbol)} liq distance <code>${distance(position)}</code>` : "No open positions.",
+    position ? `${displaySymbol(position.symbol)} liq distance <code>${distance(position)}</code>${position.hasStopLoss === false ? " · no stop-loss" : ""}` : "No open positions.",
     `Buffer <code>${usd.format(risk.bufferUsd)}</code>`,
     ...(note ? [note] : []),
-  ]);
+  ], mutedUntilText(mutedUntil));
 }
 
 export function formatCompactRisk(risk: AccountRisk, label?: string): string {
   return `${formatWallet({ authority: risk.authority, label })} · ${levelLine(risk.level)}`;
+}
+
+export function formatWatchRow(wallet: Wallet, risk?: AccountRisk, showDistance = false): string {
+  const name = formatWallet(wallet);
+  if (!risk) return `${name} · risk unavailable`;
+  const closest = risk.positions[0];
+  return `${levelDot[risk.level]} ${name}${showDistance
+    ? closest ? ` · <code>${distance(closest)}</code>` : " · no positions"
+    : ""}`;
 }
 
 export function formatRadar(entries: readonly RadarEntry[], now = Date.now()): string {
@@ -170,6 +187,50 @@ export function formatAlert(event: AlertEvent, label?: string): string {
 function fundingAmount(amount: number): string {
   const value = `<code>${usd.format(Math.abs(amount))}</code>`;
   return `${value} ${amount === 0 ? "net" : amount < 0 ? "paid" : "received"}`;
+}
+
+export function formatDigest(digest: Digest): string {
+  const lines = digest.wallets.flatMap(({ authority, label, risk }) => {
+    const position = risk.positions[0];
+    return [
+      `${levelLine(risk.level)} · ${formatWallet({ authority, label })}`,
+      position ? `${displaySymbol(position.symbol)} ${position.side} · liq <code>${distance(position)}</code>` : "No open positions.",
+      `Equity <code>${usd.format(risk.equityUsd)}</code> · Funding 24h ${fundingAmount(risk.funding.last24hUsd)}`,
+    ];
+  });
+  for (const wallet of digest.failed) lines.push(`${formatWallet(wallet)} · risk unavailable`);
+  const date = new Date(digest.at).toISOString().slice(0, 10);
+  return formatPanel(`Daily digest · ${date}`, lines.length ? lines : ["No live wallets watched."]);
+}
+
+const hourlyRate = new Intl.NumberFormat("en-US", { maximumFractionDigits: 6, signDisplay: "exceptZero" });
+const annualRate = new Intl.NumberFormat("en-US", { maximumFractionDigits: 1, signDisplay: "exceptZero" });
+
+export function formatMarketFunding(market: MarketFunding): string {
+  const { ratePctHourly: rate, avg24hPctHourly: average, aprPct } = market;
+  const payer = rate > 0 ? "Longs pay shorts" : rate < 0 ? "Shorts pay longs" : "No funding payment";
+  return formatPanel(`${compact(market.symbol, 18)} funding`, [
+    `Current <code>${hourlyRate.format(rate)}%/h</code> · <code>${annualRate.format(aprPct)}% APR</code>`,
+    `24h average <code>${hourlyRate.format(average)}%/h</code>`,
+    payer,
+  ]);
+}
+
+export function formatFundingBoard(markets: MarketFunding[]): string {
+  const ranked = markets.toSorted((left, right) => right.aprPct - left.aprPct);
+  const top = ranked.slice(0, Math.min(5, Math.ceil(ranked.length / 2)));
+  const bottom = ranked.slice(Math.max(top.length, ranked.length - 5)).reverse();
+  const row = (market: MarketFunding) => {
+    const symbol = compact(market.symbol, 10).padEnd(10);
+    const rate = `${hourlyRate.format(market.ratePctHourly)}%/h`.padStart(11);
+    const apr = `${annualRate.format(market.aprPct)}%`.padStart(8);
+    return `<code>${escapeHtml(symbol)} ${rate} ${apr}</code>`;
+  };
+  return formatPanel("Funding rates", [
+    "Hourly rates · Positive means longs pay shorts",
+    ...(top.length ? ["<b>Highest APR</b>", ...top.map(row)] : ["No market rates available."]),
+    ...(bottom.length ? ["<b>Lowest APR</b>", ...bottom.map(row)] : []),
+  ]);
 }
 
 export function formatFunding(wallet: Wallet, summary: FundingSummary): string {
