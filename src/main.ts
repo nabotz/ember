@@ -9,6 +9,7 @@ import { createReplay } from "./data/replay-source.js";
 import { discoverAuthorities } from "./discover/discover.js";
 import { createKeywordQa } from "./qa/index.js";
 import { createRadar } from "./radar/radar.js";
+import { createCardRenderer } from "./render/card.js";
 import { createLlmAnswerer, type LlmConfig } from "./qa/llm/index.js";
 import { createRiskService, createRoutingRiskService } from "./risk/service.js";
 import { JsonKvStore } from "./store/json-kv-store.js";
@@ -61,7 +62,7 @@ const qa = createKeywordQa({
   watches,
   answerer: llm ? createLlmAnswerer({ ...llm, risk, watches }) : undefined,
 });
-const { bot, alertSink } = createBot({ token, risk, watches, demo: replay.demo, qa, llm, radar });
+const { bot, alertSink } = createBot({ token, risk, watches, demo: replay.demo, qa, llm, radar, cards: createCardRenderer() });
 
 const alerts = startAlertLoop({
   watches,
