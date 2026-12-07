@@ -9,6 +9,9 @@ import type {
   AccountSnapshot,
   AlertEvent,
   PricePoint,
+  ChatSettings,
+  Digest,
+  MarketFunding,
   Candle,
   FundingPayment,
   FundingSummary,
@@ -80,6 +83,25 @@ export interface CardInput {
 export interface CardRenderer {
   /** PNG bytes of a phone-friendly risk card. */
   riskCard(input: CardInput): Promise<Uint8Array>;
+}
+
+export const DEFAULT_CHAT_SETTINGS: ChatSettings = { mutedUntil: 0, digestHourUtc: 1 }; // 01:00 UTC = 08:00 WIB
+
+export interface SettingsStore {
+  get(chatId: number): Promise<ChatSettings>;
+  update(chatId: number, patch: Partial<ChatSettings>): Promise<ChatSettings>;
+}
+
+/** Market-wide data that is not tied to a wallet. */
+export interface MarketService {
+  /** Null for an unknown symbol. */
+  funding(symbol: string): Promise<MarketFunding | null>;
+  /** Every market, unsorted. */
+  fundingBoard(): Promise<MarketFunding[]>;
+}
+
+export interface DigestSink {
+  sendDigest(digest: Digest): Promise<void>;
 }
 
 export interface AlertSink {

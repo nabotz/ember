@@ -15,6 +15,8 @@ export interface AlertLoopOptions {
   concurrency?: number;
   /** Unix ms cutoff for liquidation history, defaulting to process start. */
   processStartedAt?: number;
+  /** Muted chats still advance alert state, but nothing is sent (no backlog on unmute). */
+  isMuted?: (chatId: number) => Promise<boolean>;
   log?: (msg: string, err?: unknown) => void;
 }
 
@@ -82,7 +84,8 @@ export function startAlertLoop(opts: AlertLoopOptions, autostart = true): AlertL
         if (progress.get(watchKey(watch)) === entry) progress.delete(watchKey(watch));
         return false;
       }
-      await opts.sink.send(watch.chatId, pending.events[i]!);
+      const muted = await opts.isMuted?.(watch.chatId).catch(() => false);
+      if (!muted) await opts.sink.send(watch.chatId, pending.events[i]!);
       pending.delivered++;
     }
     entry.state = pending.state;

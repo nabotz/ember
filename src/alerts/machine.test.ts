@@ -303,3 +303,35 @@ describe("alert loop over the demo replay", () => {
     expect(sent.every((e) => e.position?.symbol === "SOL")).toBe(true);
   });
 });
+
+describe("muted chats", () => {
+  it("advance state without sending, and send no backlog after unmute", async () => {
+    let t = 1_000_000_000_000;
+    const { source, demo } = createReplay({ clock: () => t });
+    const authority = demo.start(9);
+    const watch: Watch = { chatId: 9, authority, demo: true, createdAt: 1 };
+    const sent: AlertEvent[] = [];
+    let muted = true;
+    const loop = startAlertLoop(
+      {
+        watches: { list: async () => [watch], listByChat: async () => [watch], add: async () => {}, remove: async () => true },
+        risk: createRiskService(source),
+        sink: { send: async (_c, e) => void sent.push(e) },
+        isDemo: demo.isDemo,
+        intervalMs: 0,
+        demoIntervalMs: 0,
+        isMuted: async () => muted,
+      },
+      false,
+    );
+    for (let s = 0; s <= 115; s += 5) {
+      t = 1_000_000_000_000 + s * 1000;
+      await loop.tick();
+    }
+    expect(sent).toEqual([]);
+    muted = false;
+    t = 1_000_000_000_000 + 116_000;
+    await loop.tick();
+    expect(sent).toEqual([]); // the critical escalation was consumed while muted
+  });
+});

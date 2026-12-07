@@ -49,3 +49,12 @@ describe("candles and volatility (review #18)", () => {
     expect(realizedVol24h(normalizeCandles(gapped))).toBeCloseTo(0, 9);
   });
 });
+
+describe("stop-loss flag", () => {
+  it("is false without stop-loss triggers and true with one", () => {
+    expect(normalizeTraderState(raw(), decimals, 0).subaccounts[0]!.positions[0]!.hasStopLoss).toBe(false);
+    const r = raw() as unknown as { snapshot: { subaccounts: { positions: { stopLossTriggers: unknown[] }[] }[] } };
+    r.snapshot.subaccounts[0]!.positions[0]!.stopLossTriggers = [{ triggerPriceTicks: "20000" }];
+    expect(normalizeTraderState(r as unknown as RawTraderState, decimals, 0).subaccounts[0]!.positions[0]!.hasStopLoss).toBe(true);
+  });
+});

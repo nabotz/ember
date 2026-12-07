@@ -103,6 +103,7 @@ export function assessRisk({ snapshot, vols, funding, now }: RiskInput): Account
         distanceSigma,
         vol24h,
         level: worseLevel(distanceLevel(distancePct, distanceSigma), TIER_LEVEL[sub.riskTier]),
+        hasStopLoss: p.hasStopLoss,
       });
     }
   }

@@ -32,6 +32,8 @@ export interface Position {
   maintenanceMarginUsd: number;
   /** Phoenix's own estimate; null when the API gives none. */
   liquidationPrice: number | null;
+  /** A stop-loss trigger is attached. Undefined when unknown (e.g. demo legs built without it). */
+  hasStopLoss?: boolean;
 }
 
 /** Subaccount 0 is cross margin; indexes > 0 are isolated. */
@@ -124,6 +126,8 @@ export interface PositionRisk {
   /** Realized 24h volatility used for distanceSigma, as a fraction (0.04 = 4%). */
   vol24h: number | null;
   level: AlertLevel;
+  /** Copied from Position; undefined when unknown. */
+  hasStopLoss?: boolean;
 }
 
 export interface FundingSummary {
@@ -167,6 +171,39 @@ export interface WhatIfResult {
   after: AccountRisk;
   /** Symbols whose positions would cross into liquidation under the shock. */
   liquidated: string[];
+}
+
+/** Current funding for one market, from Phoenix's hourly funding series. */
+export interface MarketFunding {
+  symbol: string;
+  /** Latest settled hourly rate in percent. Positive: longs pay shorts. */
+  ratePctHourly: number;
+  /** Mean hourly rate over the last 24 settled hours, in percent. */
+  avg24hPctHourly: number;
+  /** Latest hourly rate annualized (x 24 x 365), in percent. */
+  aprPct: number;
+  markPrice: number;
+  /** Unix ms of the latest settlement. */
+  at: number;
+}
+
+/** Per-chat preferences. */
+export interface ChatSettings {
+  /** Alerts are not delivered before this unix ms (0 = not muted). Escalations seen while muted are dropped, not queued. */
+  mutedUntil: number;
+  /** UTC hour (0-23) for the daily digest; null = off. */
+  digestHourUtc: number | null;
+  /** UTC date (YYYY-MM-DD) of the last digest sent. */
+  lastDigestDate?: string;
+}
+
+/** Morning summary for one chat. */
+export interface Digest {
+  chatId: number;
+  at: number;
+  wallets: { authority: string; label?: string; risk: AccountRisk }[];
+  /** Wallets that could not be read this time. */
+  failed: { authority: string; label?: string }[];
 }
 
 export type AlertKind = "level_up" | "level_down" | "liquidated";

@@ -105,6 +105,8 @@ export function buildBaseSnapshot(scenario: Scenario, authority: string, takenAt
       initialMarginUsd,
       maintenanceMarginUsd: initialMarginUsd * MAINTENANCE_OF_INITIAL,
       liquidationPrice: null,
+      // Part of the story: the leveraged SOL long has no stop-loss.
+      hasStopLoss: false,
     };
   });
   const im = positions.reduce((a, p) => a + p.initialMarginUsd, 0);

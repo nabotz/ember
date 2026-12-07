@@ -43,7 +43,14 @@ export interface RawSubaccount {
     positions: Record<string, RawPositionMargin>;
   };
   marginError?: string;
-  positions?: { symbol: string; basePositionLots: string; entryPriceUsd: string; virtualQuotePositionLots: string }[];
+  positions?: {
+    symbol: string;
+    basePositionLots: string;
+    entryPriceUsd: string;
+    virtualQuotePositionLots: string;
+    stopLossTriggers?: unknown[];
+    conditionalStopLossTriggers?: unknown[];
+  }[];
 }
 
 export interface RawTraderState {
@@ -104,6 +111,7 @@ export function normalizeTraderState(
         initialMarginUsd: num(pm?.initialMargin),
         maintenanceMarginUsd: num(pm?.maintenanceMargin),
         liquidationPrice: liq > 0 ? liq : null,
+        hasStopLoss: (p.stopLossTriggers?.length ?? 0) + (p.conditionalStopLossTriggers?.length ?? 0) > 0,
       });
     }
     const collateralUsd = num(s.collateral) * QUOTE_LOT_USD;
