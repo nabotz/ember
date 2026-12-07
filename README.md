@@ -29,39 +29,33 @@ It is meant for Phoenix traders who cannot watch the screen all day, for people 
 
 ## Try it
 
-<https://t.me/emberperpbot>
+Open [@emberperpbot](https://t.me/emberperpbot) and send `/start`. No Phoenix account is needed:
 
-Commands to try first:
-
-- `/start` — intro with buttons for the demo and the radar
-- `/demo` — a scripted ~3-minute liquidation scenario, no wallet needed
-- `/radar` — real Phoenix wallets closest to liquidation right now, one tap to watch
-- `/watch <address>` — watch any public Solana wallet (read-only, no signing)
-- `/status` — risk card for your watched wallet
-- `/funding` — funding paid or received over 24h and 7d
-- `/whatif SOL -10` — what a 10% SOL drop does to your margin
-- a plain question, e.g. "which position is most at risk?"
+- `/demo` plays a three-minute liquidation scenario on a sample account.
+- `/radar` lists real Phoenix wallets closest to liquidation right now; tap Watch on one.
+- `/watch <address>` watches any wallet you choose.
 
 ## Commands
 
+The menu order follows how often each command is used.
+
 | Command | What it does |
 |---|---|
-| `/start` | Intro: what Ember does, with buttons to watch a wallet or start the demo |
-| `/help` | Command cheat sheet and example questions |
-| `/watch <address> [label]` | Load a Phoenix wallet, save it to your watch list, and show its risk card |
-| `/unwatch <address or label>` | Stop watching a wallet |
-| `/list` | Show the wallets you watch |
-| `/status [wallet]` | Full risk card for one wallet, or a one-line summary per wallet when you watch several |
-| `/funding [wallet]` | Net funding for 24h and 7d, projected daily cost, and how long the margin buffer lasts |
-| `/whatif <SYMBOL> <±percent>` | Simulate one market move, e.g. `/whatif SOL -10` |
-| `/liqs [wallet]` | Past liquidation events for the wallet |
-| `/demo` | Play the recorded liquidation scenario |
-| `/radar` | Real Phoenix wallets closest to liquidation right now, with one-tap Watch buttons |
-| `/setllm <preset> <model> <apiKey>` | Save your own LLM key (private chat only) |
-| `/llm` | Show the LLM provider and last four characters of your key |
-| `/unsetllm` | Delete your LLM settings |
+| `/positions [wallet]` | Risk card: distance to liquidation, mark, liq, PnL, with Overview / Funding / What-if / History tabs |
+| `/radar` | Real Phoenix wallets closest to liquidation now, with one-tap Watch |
+| `/watch <address> [label]` | Watch a public wallet (read-only) |
+| `/wallets` | Watched wallets, with View and Remove buttons |
+| `/funding [SYMBOL]` | No argument: your wallet's funding paid/received, run-rate and buffer runway. With a symbol: that market's hourly rate, 24h average and APR |
+| `/rates` | Phoenix markets ranked by funding APR, highest and lowest |
+| `/whatif <SYMBOL> <±pct>` | Reprice the account under a price move, e.g. `/whatif SOL -10` |
+| `/mute` | Pause alerts for 1h / 8h / 24h, or resume |
+| `/settings` | Mute, daily digest hour (or off), sample digest, and your own LLM key |
+| `/demo` | Recorded liquidation scenario |
+| `/help` | Command list |
 
-`[wallet]` accepts an address or a label you gave the watch, and defaults to the only wallet you watch. Telegram's command menu shows a subset of these (`/unwatch`, `/unsetllm` and `/start` are only documented in `/help`).
+`/start` and `/home` open a dashboard of your wallets. Older names still work: `/status`, `/list`, `/unwatch`, `/liqs`, `/setllm`, `/llm`, `/unsetllm`.
+
+A daily digest is sent at 01:00 UTC (08:00 WIB) by default for chats that watch at least one real wallet; change or disable it in `/settings`.
 
 ## How it works
 
