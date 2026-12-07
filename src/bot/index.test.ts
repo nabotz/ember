@@ -153,6 +153,7 @@ describe("ember Telegram bot", () => {
     expect(BOT_COMMANDS.find(({ command }) => command === "stress")?.description).toBe("Stress test and what it takes to be safe");
     const { say } = setup();
     const help = (await say("/help")).text;
+    expect(help).toContain("Read-only: no wallet connect, no signing.");
     expect([...help.matchAll(/<code>\/(\w+)/gu)].map(([, name]) => name)).toEqual(names);
     expect([...help.matchAll(/<b>(Monitor|Markets|Settings)<\/b>/gu)].map(([, group]) => group))
       .toEqual(["Monitor", "Markets", "Settings"]);
@@ -167,14 +168,18 @@ describe("ember Telegram bot", () => {
     const { say, click, risk, watches } = setup();
     const lookup = vi.spyOn(risk, "getRisk");
     const welcome = await say("/start");
-    expect(welcome.text).toContain("Phoenix · Read-only");
-    expect(welcome.text).toContain("Read-only Phoenix risk monitor.\nNo wallet connect, no signing.");
+    expect(welcome.text.split("\n")).toEqual([
+      "Ember watches a Phoenix perps wallet and warns you before liquidation.",
+      "Read-only: no wallet connect, no signing.",
+      "Paste a wallet address to start, or try the demo.",
+    ]);
     expect(welcome.reply_markup?.inline_keyboard.flat().map(({ text }) => text)).toEqual([
-      "Try the demo", "Liquidation radar", "How to watch a wallet",
+      "Try the demo", "Liquidation radar", "Watch a wallet",
     ]);
     expect((await say("/home")).text).toBe(welcome.text);
-    expect((await click(button(welcome, "How to watch a wallet"))).text).toContain("/watch &lt;address&gt;");
-    expect((await say(`/watch ${"O".repeat(44)}`)).text).toContain("valid base58 Solana address");
+    expect((await click(button(welcome, "Watch a wallet"))).text).toBe("Send the wallet address you trade on Phoenix with.");
+    expect((await say(`/watch ${"O".repeat(44)}`)).text)
+      .toBe("That doesn't look like a Solana address. Paste the wallet address you trade with.");
     expect(lookup).not.toHaveBeenCalled();
     expect((await say(`/watch ${"A".repeat(44)}`)).text).toContain("Wallet data unavailable");
     expect(await watches.listByChat(42)).toEqual([]);
@@ -190,6 +195,34 @@ describe("ember Telegram bot", () => {
     });
   });
 
+  it("confirms only a standalone pasted address, before sending ordinary messages to Q&A", async () => {
+    const { say, click, risk, watches, qa } = setup();
+    const welcome = await say("/start");
+    await click(button(welcome, "Watch a wallet"), welcome);
+
+    const lookup = vi.spyOn(risk, "getRisk");
+    const prompt = await say(`  ${okRisk.authority}\n`);
+    expect(prompt.text).toBe("Watch <code>Cnu7…WX8o</code>?");
+    expect(prompt.reply_markup?.inline_keyboard[0]?.map(({ text }) => text)).toEqual(["Watch", "Cancel"]);
+    expect(lookup).not.toHaveBeenCalled();
+    expect(qa.answer).not.toHaveBeenCalled();
+    const canceled = await click(button(prompt, "Cancel"), prompt);
+    expect(canceled).toMatchObject({ method: "editMessageText", text: "Watch canceled." });
+    expect(canceled.reply_markup).toBeUndefined();
+    expect(await watches.listByChat(42)).toEqual([]);
+
+    const again = await say(okRisk.authority);
+    expect(await click(button(again, "Watch"), again)).toMatchObject({
+      method: "editMessageText", messageId: again.messageId, text: expect.stringContaining("<b>ANT</b>"),
+    });
+    expect(lookup).toHaveBeenCalledExactlyOnceWith(okRisk.authority);
+    expect(await watches.listByChat(42)).toMatchObject([{ authority: okRisk.authority, demo: false }]);
+    for (const message of ["O".repeat(44), `What is the risk for ${okRisk.authority}?`]) {
+      expect((await say(message)).reply_markup).toBeUndefined();
+      expect(qa.answer).toHaveBeenLastCalledWith({ chatId: 42 }, message);
+    }
+  });
+
   it("resolves each chat's watches, including the short references copied from /list", async () => {
     const { say, click, watches, sent } = setup();
     await say(`/watch ${okRisk.authority}`);
@@ -200,14 +233,14 @@ describe("ember Telegram bot", () => {
       "<b>Ember</b> · Wallet status",
       "<code>Cnu7…WX8o</code> · 🟢 <b>OK</b>",
       "Second Wallet · <code>9Nos…GQHN</code> · 🟠 <b>DANGER</b>",
-      "<i>Phoenix · Read-only</i>",
     ]);
     expect((await say("/list")).text).toContain("<code>Cnu7…WX8o</code>");
     expect((await say("/status Cnu7…WX8o")).text).toContain("<b>ANT</b> short <code>1.74</code>");
     expect((await click(button(card, "Funding"), card)).text).toContain("<code>$18.50</code> paid");
     expect((await say("/liqs Second Wallet")).text).toContain("No liquidation history");
     expect((await say("/help")).text).toContain("/whatif &lt;SYMBOL&gt; &lt;±pct&gt;");
-    expect((await click(button(card, "Unwatch"), card, 43)).text).toContain("watch is no longer active");
+    const more = await click(button(card, "More"), card);
+    expect((await click(button(more, "Unwatch"), more, 43)).text).toContain("watch is no longer active");
     expect(await watches.listByChat(42)).toHaveLength(2);
     expect((await say("/unwatch SECOND WALLET")).text).toContain("Stopped watching Second Wallet");
     expect((await click(button(card, "Refresh"))).text).toContain("watch is no longer active");
@@ -221,13 +254,64 @@ describe("ember Telegram bot", () => {
     const menu = await click(button(card, "What-if"), card);
     const match = button(menu, "−10%");
     expect(await click(match, menu)).toMatchObject({
-      text: expect.stringContaining("Crosses liquidation threshold · SOL"), method: "editMessageText", messageId: card.messageId,
+      text: expect.stringContaining("SOL would be liquidated."), method: "editMessageText", messageId: card.messageId,
     });
     expect(simulate).toHaveBeenLastCalledWith(dangerRisk.authority, [{ symbol: "SOL", pct: -0.10 }]);
     await say("/whatif ant −10");
     expect(simulate).toHaveBeenLastCalledWith(okRisk.authority, [{ symbol: "ANT", pct: -0.10 }]);
     expect((await say("/whatif BTC -110")).text).toContain("Enter a percent of −100 or higher");
     expect(simulate).toHaveBeenCalledTimes(2);
+  });
+
+  it("uses optional analysis for warning or worse and names the isolated account", async () => {
+    const { say, risk } = setup();
+    const analysis = await risk.analyze(dangerRisk.authority);
+    const analyze = vi.spyOn(risk, "analyze");
+    const safe = await say(`/positions ${okRisk.authority}`);
+    expect(safe.text).not.toContain("USDC");
+    expect(analyze).not.toHaveBeenCalled();
+
+    vi.spyOn(risk, "getRisk").mockResolvedValue({ ...dangerRisk, level: "warning" });
+    analyze.mockResolvedValueOnce({
+      ...analysis, safety: { ...analysis.safety!, subaccountIndex: 0, addCollateralUsd: 139.75, reduceFraction: 0.346 },
+    });
+    const warning = await say(`/positions ${dangerRisk.authority}`);
+    expect(warning.text).toContain("SOL is 8.2% from liquidation. Add ~$140 USDC or close 35% to get back to WATCH.");
+    expect(warning.text).toContain("1.9× daily move");
+    expect(warning.text).not.toMatch(/Read-only|σ/u);
+    expect(analyze).toHaveBeenCalledExactlyOnceWith(dangerRisk.authority);
+
+    analyze.mockResolvedValueOnce({
+      ...analysis, safety: { ...analysis.safety!, subaccountIndex: 2, addCollateralUsd: 22.39, reduceFraction: null },
+    });
+    expect((await say(`/positions ${dangerRisk.authority}`)).text)
+      .toContain("SOL is 8.2% from liquidation. Add ~$22 USDC to isolated account 2 or close the position.");
+
+    analyze.mockRejectedValueOnce(new Error("Analysis unavailable"));
+    const unavailable = await say(`/positions ${dangerRisk.authority}`);
+    expect(unavailable.text).toContain("WARNING");
+    expect(unavailable.text).not.toContain("USDC");
+  });
+
+  it("opens the More menu and its six-line glossary, with back navigation to the overview", async () => {
+    const { say, click } = setup();
+    const overview = await say(`/watch ${dangerRisk.authority} Desk`);
+    expect(overview.reply_markup?.inline_keyboard.map((row) => row.map(({ text }) => text))).toEqual([
+      ["· Overview ·", "Funding", "What-if", "Stress"], ["Refresh", "More"],
+    ]);
+    const more = await click(button(overview, "More"), overview);
+    expect(more).toMatchObject({ method: "editMessageText", messageId: overview.messageId });
+    expect(more.reply_markup?.inline_keyboard.map((row) => row.map(({ text }) => text))).toEqual([
+      ["History", "What do these numbers mean?"], ["Unwatch", "Back"],
+    ]);
+    const glossary = await click(button(more, "What do these numbers mean?"), more);
+    expect(glossary).toMatchObject({ method: "editMessageText", messageId: overview.messageId });
+    expect(glossary.text.split("\n").slice(2).map((line) => line.match(/^<b>(.+):<\/b>/u)?.[1])).toEqual([
+      "Liq", "Distance", "× daily move", "Buffer", "Levels", "No stop-loss",
+    ]);
+    const previous = await click(button(glossary, "Back"), glossary);
+    expect(previous.text).toBe(more.text);
+    expect((await click(button(previous, "Back"), previous)).text).toBe(overview.text);
   });
 
   it("opens stress for a selected wallet and edits a text overview in place", async () => {
@@ -245,7 +329,9 @@ describe("ember Telegram bot", () => {
     expect(tab).toMatchObject({ method: "editMessageText", messageId: overview.messageId, text: command.text });
     expect(button(tab, "· Stress ·")).toBeTruthy();
     expect((await click(button(tab, "Back"), tab)).text).toBe(overview.text);
-    expect(analyze).toHaveBeenCalledTimes(3);
+    expect(analyze.mock.calls).toEqual([
+      [okRisk.authority], [dangerRisk.authority], [dangerRisk.authority], [dangerRisk.authority], [dangerRisk.authority],
+    ]);
   });
 
   it("keeps the photo and shortens a long stress result to fit its caption", async () => {
@@ -271,11 +357,11 @@ describe("ember Telegram bot", () => {
     expect(tab.text.length).toBeLessThanOrEqual(1024);
     expect(tab.text).toContain("2σ");
     expect(tab.text).toContain("Commodities −5%");
-    expect(tab.text).toContain("Add $142.50 USDC, or close 35% of SOL (before fees).");
+    expect(tab.text).toContain("Add ~$143 USDC, or close 35% of SOL (before fees).");
     expect(tab.text).not.toContain("Funding moves");
     expect(tab.text).not.toContain("Correlation");
     expect(tab.text).not.toContain("Exposure");
-    expect(analyze).toHaveBeenCalledExactlyOnceWith("demo:42");
+    expect(analyze.mock.calls).toEqual([["demo:42"], ["demo:42"]]);
     expect(await click(button(tab, "Back"), tab)).toMatchObject({
       method: "editMessageCaption", messageId: photo.messageId, text: expect.stringContaining("SOL liq distance"),
     });
@@ -301,12 +387,12 @@ describe("ember Telegram bot", () => {
     await watches.add({ chatId: 42, authority: okRisk.authority, label: "Main <1>", demo: false, createdAt: 1 });
     await watches.add({ chatId: 42, authority: dangerRisk.authority, label: "Hedge", demo: false, createdAt: 2 });
     const home = await say("/start");
-    expect(home.text).toContain("🟢 Main &lt;1&gt; · <code>Cnu7…WX8o</code> · <code>80.0% · 20.0σ</code>");
-    expect(home.text).toContain("🟠 Hedge · <code>9Nos…GQHN</code> · <code>8.2% · 1.9σ</code>");
+    expect(home.text).toContain("🟢 Main &lt;1&gt; · <code>Cnu7…WX8o</code> · <code>80.0% · 20.0× a typical day's move</code>");
+    expect(home.text).toContain("🟠 Hedge · <code>9Nos…GQHN</code> · <code>8.2% · 1.9× a typical day's move</code>");
     expect((await say("/home")).text).toBe(home.text);
     expect(home.reply_markup?.inline_keyboard.flat().map(({ text }) => text)).toEqual(["Positions", "Radar", "Settings"]);
     expect((await click(button(home, "Positions"), home)).text).toContain("<b>Ember</b> · Hedge");
-    expect((await click(button(home, "Settings"), home)).text).toContain("<b>AI answers</b>");
+    expect((await click(button(home, "Settings"), home)).text).toContain("Own AI key:");
 
     const list = await say("/wallets");
     expect(list.text).toContain("🟠 Hedge · <code>9Nos…GQHN</code>");
@@ -369,12 +455,14 @@ describe("ember Telegram bot", () => {
     const riskCard = vi.fn<NonNullable<BotDeps["cards"]>["riskCard"]>().mockResolvedValue(new Uint8Array([137, 80, 78, 71]));
     try {
       const { say, click } = setup(undefined, undefined, { riskCard }, { settings });
-      const mute = await say("/mute");
-      expect(mute.text).toContain("Alerts on");
+      let mute = await say("/mute");
+      expect(mute.text).toContain("Alerts: on");
       for (const hours of [8, 24, 1]) {
-        const muted = await click(button(mute, `${hours}h`), mute);
+        const muted = await click(button(mute, `Mute ${hours}h`), mute);
         expect(muted).toMatchObject({ method: "editMessageText", messageId: mute.messageId });
         expect(settings.update).toHaveBeenLastCalledWith(42, { mutedUntil: now + hours * 3_600_000 });
+        expect(muted.reply_markup?.inline_keyboard[0]?.map(({ text }) => text)).toEqual(["Unmute"]);
+        if (hours !== 1) mute = await click(button(muted, "Unmute"), muted);
       }
       const photo = await say(`/positions ${dangerRisk.authority}`);
       expect(photo).toMatchObject({ method: "sendPhoto", text: expect.stringContaining("Alerts muted until 14:00 UTC") });
@@ -382,11 +470,12 @@ describe("ember Telegram bot", () => {
       expect(text.text).toContain("Alerts muted until 14:00 UTC");
 
       const panel = await say("/settings");
+      expect(panel.text).toContain("Alerts: muted until 14:00 UTC (21:00 WIB)");
       const unmuted = await click(button(panel, "Unmute"), panel);
-      expect(unmuted).toMatchObject({ method: "editMessageText", messageId: panel.messageId, text: expect.stringContaining("Alerts on") });
+      expect(unmuted).toMatchObject({ method: "editMessageText", messageId: panel.messageId, text: expect.stringContaining("Alerts: on") });
       expect(settings.update).toHaveBeenLastCalledWith(42, { mutedUntil: 0 });
       expect((await say(`/positions ${dangerRisk.authority}`)).text).not.toContain("Alerts muted");
-      expect((await setup().say("/mute")).text).toContain("Alert controls unavailable");
+      expect((await setup().say("/mute")).text).toContain("Alerts: controls unavailable");
     } finally {
       clock.mockRestore();
     }
@@ -401,27 +490,33 @@ describe("ember Telegram bot", () => {
     }));
     const { say, click, digestSink, latest } = setup(undefined, undefined, undefined, { settings, digest: { preview } });
     const panel = await say("/settings");
-    expect(panel.text).toContain("01:00 UTC (08:00 WIB)");
-    expect(panel.text).toContain("BYOK unavailable");
-    expect(panel.reply_markup?.inline_keyboard[1]?.map(({ text }) => text)).toEqual(["Off", "00", "01", "06", "12", "18"]);
-    for (const [label, utc, wib] of [
-      ["Off", null, ""], ["00", 0, "07"], ["01", 1, "08"], ["06", 6, "13"], ["12", 12, "19"], ["18", 18, "01"],
+    expect(panel.text).toContain("Daily digest: 08:00 WIB (01:00 UTC)");
+    expect(panel.text).toContain("Own AI key: not available on this server");
+    expect(panel.reply_markup?.inline_keyboard.map((row) => row.map(({ text }) => text))).toEqual([
+      ["Mute 1h", "Mute 8h", "Mute 24h"],
+      ["Digest off", "07:00 WIB", "· 08:00 WIB ·", "12:00 WIB", "19:00 WIB"],
+      ["Send sample digest"],
+    ]);
+    for (const [label, utc] of [
+      ["Digest off", null], ["07:00 WIB", 0], ["· 08:00 WIB ·", 1], ["12:00 WIB", 5], ["19:00 WIB", 12],
     ] as const) {
       const updated = await click(button(panel, label), panel);
       expect(updated).toMatchObject({ method: "editMessageText", messageId: panel.messageId });
-      expect(updated.text).toContain(utc === null ? "<b>Daily digest</b>\nOff" : `${label}:00 UTC (${wib}:00 WIB)`);
+      const selected = label.replace(/^· | ·$/gu, "");
+      expect(updated.text).toContain(utc === null ? "Daily digest: off" : `Daily digest: ${selected} (${String(utc).padStart(2, "0")}:00 UTC)`);
+      expect(button(updated, `· ${selected} ·`)).toBeTruthy();
       expect(settings.update).toHaveBeenLastCalledWith(42, { digestHourUtc: utc });
     }
-    const sample = await click(button(panel, "Send sample now"), panel);
+    const sample = await click(button(panel, "Send sample digest"), panel);
     expect(sample).toMatchObject({ method: "sendMessage", text: expect.stringContaining("Daily digest · 2026-12-07") });
     expect(preview).toHaveBeenCalledExactlyOnceWith(42);
     expect(sample.text).toContain("🟠 <b>DANGER</b> · Desk &lt;1&gt;");
-    expect(sample.text).toContain("SOL long · liq <code>8.2% · 1.9σ</code>");
+    expect(sample.text).toContain("SOL long · liq <code>8.2% · 1.9× a typical day's move</code>");
     expect(sample.text).toContain("Equity <code>$192.60</code> · Funding 24h <code>$2.25</code> paid");
     expect(sample.text).toContain("Offline · <code>Cnu7…WX8o</code> · risk unavailable");
     expect(button(sample, "Positions")).toBeTruthy();
-    expect(settings.update).toHaveBeenCalledTimes(6);
-    expect(await settings.get(42)).toEqual({ mutedUntil: 0, digestHourUtc: 18, lastDigestDate: "2026-12-06" });
+    expect(settings.update).toHaveBeenCalledTimes(5);
+    expect(await settings.get(42)).toEqual({ mutedUntil: 0, digestHourUtc: 12, lastDigestDate: "2026-12-06" });
     await digestSink.sendDigest({ chatId: 42, at: Date.parse("2026-12-07T02:00Z"), wallets: [], failed: [] });
     expect(latest().text).toContain("No live wallets watched.");
     expect(button(latest(), "Positions")).toBeTruthy();
@@ -446,8 +541,9 @@ describe("ember Telegram bot", () => {
 
     const radar = await say("/radar");
     expect(radar.text).toContain("<b>Ember</b> · Radar");
-    expect(radar.text).toMatch(/Phoenix · Read-only · \d+s old/u);
-    expect(radar.text).toContain("1. <code>BP7s…bxKz</code> · 🔴 <b>CRITICAL</b>\nBTC short · <code>1.2% · 0.3σ</code> · Eq <code>$10.00</code>");
+    expect(radar.text).toMatch(/Data \d+s old/u);
+    expect(radar.text).not.toContain("Read-only");
+    expect(radar.text).toContain("1. <code>BP7s…bxKz</code> · 🔴 <b>CRITICAL</b>\nBTC short · <code>1.2% · 0.3× a typical day's move</code> · Eq <code>$10.00</code>");
     const watch = button(radar, "Watch #2");
     const refreshed = await click(button(radar, "Refresh"), radar);
     expect(refreshed).toMatchObject({ method: "editMessageText", messageId: radar.messageId });
@@ -480,10 +576,12 @@ describe("ember Telegram bot", () => {
     const photo = await say(`/status ${dangerRisk.authority}`);
     expect(photo).toMatchObject({ method: "sendPhoto", upload: expect.any(InputFile) });
     expect(photo.text.length).toBeLessThan(1024);
-    expect(photo.text).toContain("SOL liq distance <code>8.2% · 1.9σ</code>");
+    expect(photo.text).toContain("SOL liq distance <code>8.2% · 1.9× a typical day's move</code>");
     expect(photo.text).toContain("Buffer <code>$147.60</code>");
+    expect(photo.text).toContain("SOL is 8.2% from liquidation. Add ~$143 USDC or close 35% to get back to WATCH.");
+    expect(photo.text).not.toMatch(/Read-only|σ/u);
     expect(photo.reply_markup?.inline_keyboard.map((row) => row.map(({ text }) => text))).toEqual([
-      ["· Overview ·", "Funding", "What-if", "Stress"], ["Refresh", "Radar", "History"],
+      ["· Overview ·", "Funding", "What-if", "Stress"], ["Refresh", "More"],
     ]);
     expect(riskCard).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
       demo: false, risk: dangerRisk, history: { SOL: expect.arrayContaining([expect.objectContaining({ price: 180 })]) },
@@ -493,10 +591,13 @@ describe("ember Telegram bot", () => {
     const liqs = vi.spyOn(risk, "getLiquidations").mockResolvedValue([{
       timestamp: Date.parse("2026-12-06T09:00Z"), symbol: "SOL", kind: "market_order", role: "liquidatee", signature: "long-signature",
     }]);
-    const historyTab = await click(button(photo, "History"), photo);
+    const more = await click(button(photo, "More"), photo);
+    const historyTab = await click(button(more, "History"), more);
     expect(historyTab.text).toContain("<b>Liquidations</b>\n2026-12-06 UTC · <b>SOL</b>");
     expect(liqs).toHaveBeenCalledExactlyOnceWith(dangerRisk.authority);
-    expect((await click(button(historyTab, "Back"), historyTab)).text).toBe(photo.text);
+    const moreAgain = await click(button(historyTab, "Back"), historyTab);
+    expect(moreAgain.text).toBe(more.text);
+    expect((await click(button(moreAgain, "Back"), moreAgain)).text).toBe(photo.text);
     const funding = await click(button(photo, "Funding"), photo);
     expect(funding.text).toContain("<b>Funding</b>");
     expect(button(funding, "· Funding ·")).toBeTruthy();
@@ -505,7 +606,9 @@ describe("ember Telegram bot", () => {
 
     const whatIf = await click(button(overview, "What-if"), overview);
     expect(whatIf.text).toContain("SOL long · Select a price move.");
-    expect(button(whatIf, "· What-if ·")).toBeTruthy();
+    expect(whatIf.reply_markup?.inline_keyboard.map((row) => row.map(({ text }) => text))).toEqual([
+      ["−5%", "−10%", "−20%", "+10%"], ["Back"],
+    ]);
     const simulate = vi.spyOn(risk, "whatIf");
     for (const [label, pct] of [["−5%", -0.05], ["−10%", -0.10], ["−20%", -0.20], ["+10%", 0.10]] as const) {
       const result = await click(button(whatIf, label), whatIf);
@@ -515,13 +618,10 @@ describe("ember Telegram bot", () => {
     }
     const back = await click(button(whatIf, "Back"), whatIf);
     expect(back.text).toBe(photo.text);
-    const radar = await click(button(back, "Radar"), back);
-    expect(radar.text).toContain("<b>Ember</b> · Radar");
-    expect(button(radar, "· Radar ·")).toBeTruthy();
     expect(riskCard).toHaveBeenCalledTimes(1);
     expect(sent.slice(1).every((message) => message.method === "editMessageCaption" && message.messageId === photo.messageId)).toBe(true);
 
-    expect(await click(button(radar, "Refresh"), radar)).toMatchObject({
+    expect(await click(button(back, "Refresh"), back)).toMatchObject({
       method: "editMessageMedia", messageId: photo.messageId, upload: expect.any(InputFile),
     });
     expect(riskCard).toHaveBeenCalledTimes(2);
@@ -537,7 +637,8 @@ describe("ember Telegram bot", () => {
     }));
     const menu = await click(button(photo, "What-if"), photo);
     await click(button(menu, "−20%"), menu);
-    await click(button(menu, "Funding"), menu);
+    const back = await click(button(menu, "Back"), menu);
+    await click(button(back, "Funding"), back);
     expect(sent.slice(1).every((message) => message.method === "editMessageCaption" && message.messageId === photo.messageId)).toBe(true);
   });
 
@@ -672,15 +773,14 @@ describe("BYOK Telegram commands", () => {
       fetch.mockResolvedValueOnce(new Response(null, { status: 401 }));
       expect((await say("/setllm openai other-model wrong-test-key")).text).toContain("rejected");
       expect(await readFile(store.filePath, "utf8")).toBe(json);
-      expect((await say("/settings")).text).toContain("BYOK key set");
+      expect((await say("/settings")).text).toContain("Own AI key: custom · my-model");
       expect((await say("/llm")).text).toContain("Provider · custom\nModel · <code>my-model</code>\nAPI key · <code>••••1234</code>");
       expect((await say("/llm", 43)).text).toContain("No LLM is configured");
       expect((await say("/unsetllm")).text).toContain("removed");
       expect(await store.get("42")).toBeUndefined();
       expect(qa.answer).not.toHaveBeenCalled();
       const prefs = await say("/settings");
-      expect(prefs.text).toContain("BYOK key not set");
-      expect(prefs.text).toContain("/setllm &lt;preset&gt; &lt;model&gt; &lt;apiKey&gt;");
+      expect(prefs.text).toContain("Own AI key: not set");
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

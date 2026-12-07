@@ -1,5 +1,5 @@
 import type { AccountRisk, FundingSummary, RiskAnalysis, WhatIfResult } from "../core/types.js";
-import { formatSafetyPlanLine, isAtSafetyTarget } from "./safety-reply.js";
+import { formatDailyMove, formatSafetyAction, formatSafetyPlanLine, isAtSafetyTarget, needsSafetyAction } from "./safety-reply.js";
 import { priceShockInput, tools, type ToolContext } from "./tools.js";
 import { shortAuthority } from "./wallets.js";
 
@@ -51,11 +51,10 @@ const shockPct = new Intl.NumberFormat("en-US", {
   style: "percent", signDisplay: "exceptZero", maximumFractionDigits: 2,
 });
 
-function describeRisk(risk: AccountRisk, mostAtRisk: boolean): string {
+function describeRisk(risk: AccountRisk): string {
   const account = `Account risk is ${risk.level.toUpperCase()}. The margin buffer is ${money.format(risk.bufferUsd)}.`;
   const position = risk.positions[0];
   if (!position) return `${account}\nThere are no open positions.`;
-  if (!mostAtRisk) return account;
 
   const subject = `Most at risk is the ${position.symbol} ${position.side}.`;
   if (position.distancePct === null) return `${subject} The liquidation distance is unavailable.\n${account}`;
@@ -63,6 +62,27 @@ function describeRisk(risk: AccountRisk, mostAtRisk: boolean): string {
 
   const move = position.side === "long" ? "fall" : "rise";
   return `${subject} The mark would have to ${move} ${(position.distancePct * 100).toFixed(1)}% to reach liquidation.\n${account}`;
+}
+
+async function answerSafety(ctx: ToolContext): Promise<string> {
+  const risk = await tools.get_account_risk.run(ctx, {});
+  const buffer = `Buffer ${money.format(risk.bufferUsd)}.`;
+  const level = risk.level.toUpperCase();
+  const position = risk.positions[0];
+  if (!position) return `${level}: No open positions. ${buffer}`;
+  const { symbol, side, distancePct, distanceSigma } = position;
+  let status = "has no liquidation distance available";
+  if (distancePct !== null) {
+    if (distancePct < 0) status = "is past liquidation";
+    else {
+      const typical = distanceSigma === null ? "" : ` (${formatDailyMove(distanceSigma)})`;
+      status = `is ${(distancePct * 100).toFixed(1)}% from liquidation${typical}`;
+    }
+  }
+  const summary = `${level}: ${symbol} ${side} ${status}. ${buffer}`;
+  if (!needsSafetyAction(risk.level)) return summary;
+  const analysis = await tools.analyze_risk.run(ctx, { wallet: risk.authority }).catch(() => null);
+  return analysis?.safety ? `${summary}\n${formatSafetyAction(analysis.safety)}` : summary;
 }
 
 function fundingLine(period: string, amount: number): string {
@@ -83,7 +103,7 @@ function describeShock(result: WhatIfResult): string {
     ? `${shock.symbol} ${shockPct.format(shock.pct).replace("-", "−")}`
     : "Price shock";
   const outcome = result.liquidated.length
-    ? `Would cross liquidation thresholds for ${result.liquidated.join(", ")}.`
+    ? `${[...new Set(result.liquidated)].join(", ")} would be liquidated.`
     : "No positions would cross liquidation thresholds.";
   return `${scenario} would move risk from ${result.before.level.toUpperCase()} to ${result.after.level.toUpperCase()}.\n${outcome}\nProjected margin buffer is ${money.format(result.after.bufferUsd)}.`;
 }
@@ -98,7 +118,7 @@ function describeStress({ stress, safety }: RiskAnalysis): string {
   const liquidated = scenario.liquidated.slice(0, 3).join(", ");
   const remaining = scenario.liquidated.length - 3;
   const liq = liquidated ? ` · liq ${liquidated}${remaining > 0 ? ` +${remaining}` : ""}` : "";
-  return `${plan}\n2σ against every position · ${scenario.level.toUpperCase()} · buffer ${money.format(scenario.bufferUsd)}${liq}`;
+  return `${plan}\n2× a typical day's move against every position · ${scenario.level.toUpperCase()} · buffer ${money.format(scenario.bufferUsd)}${liq}`;
 }
 
 export async function answerKeyword(ctx: ToolContext, text: string): Promise<string> {
@@ -114,8 +134,9 @@ export async function answerKeyword(ctx: ToolContext, text: string): Promise<str
     case "stress":
       return describeStress(await tools.analyze_risk.run(ctx, {}));
     case "risk":
+      return describeRisk(await tools.get_account_risk.run(ctx, {}));
     case "safety":
-      return describeRisk(await tools.get_account_risk.run(ctx, {}), intent.kind === "risk");
+      return answerSafety(ctx);
     case "liquidations": {
       const history = await tools.get_liquidation_history.run(ctx, {});
       if (!history.length) return "Phoenix returned no liquidation history for this wallet.";

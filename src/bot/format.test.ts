@@ -14,12 +14,10 @@ describe("Telegram formatters", () => {
       "",
       "<b>SOL</b> long <code>10</code>",
       "Mark <code>180.00</code> · Liq <code>165.24</code>",
-      "<code>▮▮▮▮▯▯▯▯▯▯</code> · <code>8.2% · 1.9σ</code>",
+      "<code>▮▮▮▮▯▯▯▯▯▯</code> · <code>8.2% · 1.9× daily move</code>",
       "<b>ANT</b> short <code>1.74</code>",
       "Mark <code>118.87</code> · Liq <code>214.01</code>",
-      "<code>▮▮▮▮▮▮▮▮▮▮</code> · <code>80.0% · 20.0σ</code>",
-      "",
-      "<i>Phoenix · Read-only</i>",
+      "<code>▮▮▮▮▮▮▮▮▮▮</code> · <code>80.0% · 20.0× daily move</code>",
     ].join("\n"));
   });
 
@@ -49,8 +47,8 @@ describe("Telegram formatters", () => {
     const position = { ...criticalRisk.positions[0]!, distancePct: -0.023, distanceSigma: -0.6 };
     const card = formatRiskCard({ ...criticalRisk, positions: [position, { ...position, distancePct: null, distanceSigma: 2 }] });
     expect(card).toContain("🔴 <b>CRITICAL</b>");
-    expect(card).toContain("<code>▯▯▯▯▯▯▯▯▯▯</code> · <code>−2.3% · −0.6σ</code>");
-    expect(card).toContain("<code>▮▮▮▮▮▯▯▯▯▯</code> · <code>2.0σ</code>");
+    expect(card).toContain("<code>▯▯▯▯▯▯▯▯▯▯</code> · <code>−2.3% · −0.6× daily move</code>");
+    expect(card).toContain("<code>▮▮▮▮▮▯▯▯▯▯</code> · <code>2.0× daily move</code>");
     for (const [level, dot] of [["ok", "🟢"], ["watch", "🔵"], ["warning", "🟡"], ["danger", "🟠"], ["critical", "🔴"]] as const) {
       expect(formatRiskCard({ ...criticalRisk, level })).toContain(`${dot} <b>${level.toUpperCase()}</b>`);
     }
@@ -101,11 +99,16 @@ describe("Telegram formatters", () => {
     expect(formatAlert(event, "Demo")).toContain("<b>Ember</b> · Demo\n\n<b>Risk increased</b>\nDANGER → 🔴 <b>CRITICAL</b>");
     expect(formatAlert({ ...event, kind: "level_down", level: "warning" })).toContain("<b>Risk eased</b>\nDANGER → 🟡 <b>WARNING</b>");
     expect(formatRiskCaption(criticalRisk, "<Demo>", undefined, event)).toContain("<b>Ember</b> · &lt;Demo&gt;\n\n🔴 <b>CRITICAL</b>\nRisk increased");
-    const shock = formatWhatIf({ shocks: [{ symbol: "SOL", pct: -0.10 }], before: dangerRisk, after: criticalRisk, liquidated: ["SOL"] });
+    const after = {
+      ...criticalRisk,
+      positions: [{ ...criticalRisk.positions[0]!, distancePct: -0.001, distanceSigma: -0.02 }],
+    };
+    const shock = formatWhatIf({ shocks: [{ symbol: "SOL", pct: -0.10 }], before: dangerRisk, after, liquidated: ["SOL"] });
     expect(shock).toContain("<b>What-if</b> · SOL <code>−10%</code>");
     expect(shock).toContain("Buffer <code>$147.60</code> → <code>-$32.40</code>");
-    expect(shock).toContain("SOL liq distance <code>8.2% · 1.9σ</code> → <code>0.0% · 0.0σ</code>");
-    expect(shock).toContain("Crosses liquidation threshold · SOL");
+    expect(shock).toContain("SOL liq distance <code>8.2% · 1.9× a typical day's move</code> → past liquidation");
+    expect(shock).toContain("SOL would be liquidated.");
+    expect(shock).not.toContain("Read-only");
   });
 
   it("shows recorded liquidation events with UTC dates and a shortened signature", () => {
@@ -147,7 +150,7 @@ describe("Stress formatter", () => {
     expect(text).toContain("🔴 <code>2σ  CRITICAL  buffer $120.42  liq BP</code>");
     expect(text).toContain("<b>Market moves</b>\n🔴 <code>Crypto −10%  CRITICAL  $153.58</code>");
     expect(text).toContain("<b>To get BP back to WATCH</b> (2.5σ · 23.7% away, now 12.4%)");
-    expect(text).toContain("Add $10.86 USDC, or close 33% of BP (before fees).");
+    expect(text).toContain("Add ~$11 USDC, or close 33% of BP (before fees).");
     expect(text).toContain("Funding moves BP liq <code>26.29 → 26.40</code> in 7 days at the current rate.");
     expect(text).toContain("<b>Correlation</b> (7d hourly) · ANT/BP <code>0.07</code> · hedges");
     expect(text).toContain("<b>Exposure</b> · Equities short <code>$204</code> · Crypto long <code>$107</code>");
@@ -164,8 +167,10 @@ describe("Stress formatter", () => {
   });
 
   it("shows a full close when a partial close is insufficient and omits missing sigma", () => {
-    const text = formatStress({ ...analysis, safety: { ...analysis.safety!, reduceFraction: null, targetSigma: null } });
-    expect(text).toContain("Add $10.86 USDC, or close the position.");
+    const text = formatStress({ ...analysis, safety: {
+      ...analysis.safety!, reduceFraction: null, targetSigma: null, subaccountIndex: 3,
+    } });
+    expect(text).toContain("Add ~$11 USDC to isolated account 3, or close the position.");
     expect(text).toContain("WATCH</b> (23.7% away, now 12.4%)");
   });
 
@@ -173,7 +178,7 @@ describe("Stress formatter", () => {
     const text = formatStress({
       ...analysis, stress: [], safety: null, fundingDrift: null, correlations: [], exposure: [],
     }, "Empty");
-    expect(text).toBe("<b>Ember</b> · Empty · Stress test\n\nNo open positions.\n\n<i>Phoenix · Read-only</i>");
+    expect(text).toBe("<b>Ember</b> · Empty · Stress test\n\nNo open positions.");
   });
 
   it("limits the tables to six rows and aligns the label, level and buffer columns", () => {

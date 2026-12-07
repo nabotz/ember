@@ -8,7 +8,7 @@ import { escapeHtml, formatPanel } from "./format.js";
 
 const privateOnly = "Use this command in a private chat with Ember.";
 const unavailable = "LLM setup is unavailable on this bot.";
-export const llmUsage = "<code>/setllm &lt;preset&gt; &lt;model&gt; &lt;apiKey&gt;</code>";
+const llmUsage = "<code>/setllm &lt;preset&gt; &lt;model&gt; &lt;apiKey&gt;</code>";
 const usage = [
   `Use ${llmUsage}`,
   "Presets · OpenAI, OpenRouter, DeepSeek, Anthropic",

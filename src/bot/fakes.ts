@@ -129,7 +129,8 @@ export class FakeRiskService implements RiskService {
   }
 
   async analyze(authority: string): Promise<RiskAnalysis> {
-    const risk = await this.getRisk(authority);
+    const risk = this.sample(authority);
+    if (!risk) throw new Error("Unknown fake wallet");
     const worst = risk.positions[0];
     return {
       authority,

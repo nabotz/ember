@@ -57,19 +57,35 @@ describe("createKeywordQa", () => {
     const engine = createKeywordQa(services);
     const simulate = vi.spyOn(services.risk, "whatIf");
     await expect(engine.answer(ctx, "posisi mana paling rawan")).resolves.toContain("Most at risk is the SOL long.");
-    await expect(engine.answer(ctx, "aman ga")).resolves.toContain("Account risk is DANGER. The margin buffer is $147.60.");
+    await expect(engine.answer(ctx, "aman ga")).resolves.toBe(
+      "DANGER: SOL long is 8.2% from liquidation (1.9× a typical day's move). Buffer $147.60.\n"
+      + "SOL is 8.2% from liquidation. Add ~$143 USDC or close 35% to get back to WATCH.",
+    );
     await expect(engine.answer(ctx, "berapa funding minggu ini")).resolves.toBe("Over the last 7 days, you paid $18.50 in net funding.");
-    await expect(engine.answer(ctx, "kalau SOL turun 10%")).resolves.toContain("Would cross liquidation thresholds for SOL.");
+    await expect(engine.answer(ctx, "kalau SOL turun 10%")).resolves.toContain("SOL would be liquidated.");
     expect(simulate).toHaveBeenCalledWith(dangerRisk.authority, [{ symbol: "SOL", pct: -0.10 }]);
     await expect(engine.answer(ctx, "riwayat likuidasi")).resolves.toContain("Phoenix returned no liquidation history");
   });
 
   it("falls through to the keyword router when an optional answerer declines or fails", async () => {
-    const answerer = vi.fn().mockResolvedValueOnce("First pass").mockResolvedValueOnce(null).mockRejectedValueOnce(new Error("Unavailable"));
+    const answerer = vi.fn().mockResolvedValueOnce("0.5σ").mockResolvedValueOnce(null).mockRejectedValueOnce(new Error("Unavailable"));
     const engine = createKeywordQa({ ...await deps(), answerer });
-    await expect(engine.answer(ctx, "am I safe")).resolves.toBe("First pass");
-    await expect(engine.answer(ctx, "am I safe")).resolves.toContain("Account risk is DANGER");
+    await expect(engine.answer(ctx, "which position is most at risk?")).resolves.toBe("0.5× a typical day's move");
+    await expect(engine.answer(ctx, "which position is most at risk?")).resolves.toContain("Account risk is DANGER");
     await expect(engine.answer(ctx, "hello")).resolves.toContain("What if SOL drops 10%?");
+  });
+
+  it("uses the plain safety summary without an action when analysis fails", async () => {
+    const services = await deps();
+    const position = { ...dangerRisk.positions[0]!, distanceSigma: 0.5 };
+    vi.spyOn(services.risk, "getRisk").mockResolvedValue({ ...dangerRisk, positions: [position] });
+    vi.spyOn(services.risk, "analyze").mockRejectedValue(new Error("Unavailable"));
+    const answerer = vi.fn();
+    const engine = createKeywordQa({ ...services, answerer });
+    await expect(engine.answer(ctx, "am I safe?")).resolves.toBe(
+      "DANGER: SOL long is 8.2% from liquidation (0.5× a typical day's move). Buffer $147.60.",
+    );
+    expect(answerer).not.toHaveBeenCalled();
   });
 
   it("answers a safety target question using the plan and 2σ scenario", async () => {
@@ -79,8 +95,8 @@ describe("createKeywordQa", () => {
     analysis.stress[1]!.liquidated = ["SOL"];
     const analyze = vi.spyOn(services.risk, "analyze").mockResolvedValue(analysis);
     await expect(engine.answer(ctx, "berapa harus tambah biar aman")).resolves.toBe(
-      "Target WATCH for SOL. Add $142.50 USDC, or close 35% of SOL (before fees).\n"
-      + "2σ against every position · CRITICAL · buffer $27.00 · liq SOL",
+      "Target WATCH for SOL. Add ~$143 USDC, or close 35% of SOL (before fees).\n"
+      + "2× a typical day's move against every position · CRITICAL · buffer $27.00 · liq SOL",
     );
     expect(analyze).toHaveBeenCalledExactlyOnceWith(dangerRisk.authority);
   });

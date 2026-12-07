@@ -6,12 +6,14 @@ import type {
 import { ALERT_LEVELS, type AccountRisk, type AlertEvent, type Digest, type PositionRisk } from "../core/types.js";
 import type { QaEngine } from "../qa/index.js";
 import type { LlmSettingsDeps } from "../qa/llm/index.js";
+import { formatSafetyAction, needsSafetyAction } from "../qa/safety-reply.js";
 import { priceShockInput } from "../qa/tools.js";
 import type { RadarEntry } from "../radar/radar.js";
 import {
   findWatch,
   isWalletAddress,
   selectWallet,
+  shortAuthority,
   WalletSelectionError,
   type WalletSelection,
 } from "../qa/wallets.js";
@@ -29,6 +31,7 @@ import {
   formatRadar,
   formatRiskCaption,
   formatRiskCard,
+  formatRiskGlossary,
   formatStress,
   formatWallet,
   formatWatchRow,
@@ -55,8 +58,10 @@ export interface BotDeps {
 
 const html = { parse_mode: "HTML" } as const;
 const watchUsage = "Use <code>/watch &lt;address&gt; [label]</code> with a public Solana wallet address.";
+const watchPrompt = "Send the wallet address you trade on Phoenix with.";
 const shockUsage = "Use <code>/whatif SOL -10</code> to simulate a 10% drop. Enter a percent of −100 or higher.";
-const walletAction = /^([ofwtrahusvx0-3]):(~[A-Za-z0-9_-]{12}|[1-9A-HJ-NP-Za-km-z]{32,44})(?::(~[A-Za-z0-9_-]{12}|[A-Z0-9._-]+))?$/u;
+const walletAction = /^([ofwtrahmgusvx0-3]):(~[A-Za-z0-9_-]{12}|[1-9A-HJ-NP-Za-km-z]{32,44})(?::(~[A-Za-z0-9_-]{12}|[A-Z0-9._-]+))?$/u;
+const pasteWatchAction = /^paste:watch:([1-9A-HJ-NP-Za-km-z]{32,44})$/u;
 const radarWatchAction = /^radar:watch:([1-5]):(\S+)$/u;
 const callbackLimit = 64;
 const walletsPerPage = 12;
@@ -66,7 +71,7 @@ const shockChoices = [
   { action: "2", label: "−20%", pct: -0.20 },
   { action: "3", label: "+10%", pct: 0.10 },
 ] as const;
-type Tab = "o" | "f" | "w" | "t" | "a" | "h";
+type Tab = "o" | "f" | "w" | "t";
 
 function watchRef(authority: string): string {
   return `~${createHash("sha256").update(authority).digest("base64url").slice(0, 12)}`;
@@ -79,29 +84,36 @@ function walletRef(wallet: WalletSelection): string {
 
 function riskKeyboard(wallet: WalletSelection, active: Tab, symbol?: string): InlineKeyboard {
   const ref = walletRef(wallet);
-  const tab = (label: string, action: Tab) => active === action ? `· ${label} ·` : label;
-  const keyboard = new InlineKeyboard()
-    .text(tab("Overview", "o"), `o:${ref}`)
-    .text(tab("Funding", "f"), `f:${ref}`)
-    .text(tab("What-if", "w"), `w:${ref}`)
-    .text(tab("Stress", "t"), `t:${ref}`)
-    .row().text("Refresh", `r:${ref}`).text(tab("Radar", "a"), `a:${ref}`).text(tab("History", "h"), `h:${ref}`);
+  const keyboard = new InlineKeyboard();
   if (active === "w") {
     if (symbol) {
-      keyboard.row();
       for (const { action, label } of shockChoices) {
         const data = `${action}:${ref}:${symbol.toUpperCase()}`;
         const fits = Buffer.byteLength(data) < callbackLimit && walletAction.test(data);
         keyboard.text(label, fits ? data : `${action}:${ref}:${watchRef(symbol)}`);
       }
+      keyboard.row();
     }
+    return keyboard.text("Back", `o:${ref}`);
   }
-  if (active === "w" || active === "h" || active === "t") {
-    keyboard.row().text("Back", `o:${ref}`);
-  } else if (wallet.watched && active !== "a") {
-    keyboard.row().text("Unwatch", `u:${ref}`);
-  }
-  return keyboard;
+  const tab = (label: string, action: Tab) => active === action ? `· ${label} ·` : label;
+  keyboard.text(tab("Overview", "o"), `o:${ref}`)
+    .text(tab("Funding", "f"), `f:${ref}`)
+    .text("What-if", `w:${ref}`)
+    .text(tab("Stress", "t"), `t:${ref}`).row();
+  return active === "t" ? keyboard.text("Back", `o:${ref}`) : keyboard.text("Refresh", `r:${ref}`).text("More", `m:${ref}`);
+}
+
+function moreKeyboard(wallet: WalletSelection): InlineKeyboard {
+  const ref = walletRef(wallet);
+  const keyboard = new InlineKeyboard().text("History", `h:${ref}`)
+    .text("What do these numbers mean?", `g:${ref}`).row();
+  if (wallet.watched) keyboard.text("Unwatch", `u:${ref}`);
+  return keyboard.text("Back", `o:${ref}`);
+}
+
+function moreBack(wallet: WalletSelection): InlineKeyboard {
+  return new InlineKeyboard().text("Back", `m:${walletRef(wallet)}`);
 }
 
 function hasPhoto(ctx: Context): boolean {
@@ -180,12 +192,23 @@ export function createBot({
     }
   }
 
+  async function safetyAction(account: AccountRisk): Promise<string | undefined> {
+    if (!needsSafetyAction(account.level)) return;
+    try {
+      const { safety } = await risk.analyze(account.authority);
+      return safety ? formatSafetyAction(safety) : undefined;
+    } catch {
+      // The overview still works when analysis data is unavailable.
+    }
+  }
+
   async function showOverview(
     ctx: Context, wallet: WalletSelection, account: AccountRisk, mode: "send" | "open" | "refresh" = "send", note?: string,
   ) {
     const keyboard = riskKeyboard(wallet, "o");
-    const mutedUntil = (await settings?.get(chatId(ctx)))?.mutedUntil;
-    const caption = formatRiskCaption(account, wallet.label, note, undefined, mutedUntil);
+    const [prefs, action] = await Promise.all([settings?.get(chatId(ctx)), safetyAction(account)]);
+    const mutedUntil = prefs?.mutedUntil;
+    const caption = formatRiskCaption(account, wallet.label, note, undefined, mutedUntil, action);
     if (mode === "open" && hasPhoto(ctx)) return editPanel(ctx, caption, keyboard);
 
     const history = cards ? await priceHistory(wallet.authority, account.positions.slice(0, 1)) : {};
@@ -195,7 +218,7 @@ export function createBot({
       return ctx.editMessageMedia({ type: "photo", media: photo, caption, ...html }, { reply_markup: keyboard });
     }
     const paths = await priceHistory(wallet.authority, account.positions.slice(0, riskPositionLimit), history);
-    const text = formatRiskCard(account, wallet.label, paths, hasPhoto(ctx) ? "Chart from prior refresh" : note, mutedUntil);
+    const text = formatRiskCard(account, wallet.label, paths, hasPhoto(ctx) ? "Chart from prior refresh" : note, mutedUntil, action);
     if (mode === "send") return ctx.reply(text, { ...html, reply_markup: keyboard });
     return editPanel(ctx, text, keyboard);
   }
@@ -229,28 +252,29 @@ export function createBot({
     else await ctx.reply(text, html);
   }
 
-  async function watchWallet(ctx: Context, authority: string, label?: string) {
+  async function watchWallet(ctx: Context, authority: string, label?: string, mode: "send" | "open" = "send") {
     let account: AccountRisk;
     try {
       account = await risk.getRisk(authority);
     } catch {
-      await ctx.reply(formatPanel("Watch", ["Wallet data unavailable. Check the address and retry."]), html);
+      const text = formatPanel("Watch", ["Wallet data unavailable. Check the address and retry."]);
+      if (mode === "open") await editPanel(ctx, text);
+      else await ctx.reply(text, html);
       return;
     }
     await watches.add({ chatId: chatId(ctx), authority, label, demo: false, createdAt: Date.now() });
-    await showOverview(ctx, { authority, label, watched: true }, account);
+    await showOverview(ctx, { authority, label, watched: true }, account, mode);
   }
 
-  async function showRadar(ctx: Context, edit = false, wallet?: WalletSelection) {
+  async function showRadar(ctx: Context, edit = false) {
     const entries = radar ? (await radar.top(5)).slice(0, 5) : [];
-    const keyboard = wallet ? riskKeyboard(wallet, "a") : new InlineKeyboard();
-    if (wallet && entries.length) keyboard.row();
+    const keyboard = new InlineKeyboard();
     entries.forEach(({ authority }, index) => {
       if (index > 0 && index % 2 === 0) keyboard.row();
       const rank = index + 1;
       keyboard.text(`Watch #${rank}`, `radar:watch:${rank}:${authority}`);
     });
-    if (!wallet && radar) {
+    if (radar) {
       if (entries.length) keyboard.row();
       keyboard.text("Refresh", "radar:refresh");
     }
@@ -272,8 +296,12 @@ export function createBot({
     const keyboard = new InlineKeyboard();
     if (!list.length) {
       keyboard.text("Try the demo", "onboard:demo").text("Liquidation radar", "onboard:radar")
-        .row().text("How to watch a wallet", "onboard:watch");
-      await ctx.reply(formatPanel("Home", ["Read-only Phoenix risk monitor.", "No wallet connect, no signing."]), {
+        .row().text("Watch a wallet", "onboard:watch");
+      await ctx.reply([
+        "Ember watches a Phoenix perps wallet and warns you before liquidation.",
+        "Read-only: no wallet connect, no signing.",
+        "Paste a wallet address to start, or try the demo.",
+      ].join("\n"), {
         ...html, reply_markup: keyboard,
       });
       return;
@@ -311,7 +339,7 @@ export function createBot({
   bot.command("watch", async (ctx) => {
     const [, authority, labelText] = /^(\S+)(?:\s+([\s\S]+))?$/u.exec(ctx.match.trim()) ?? [];
     if (!authority || !isWalletAddress(authority)) {
-      await ctx.reply(formatPanel("Watch", ["Enter a valid base58 Solana address (32–44 characters).", watchUsage]), html);
+      await ctx.reply("That doesn't look like a Solana address. Paste the wallet address you trade with.", html);
       return;
     }
 
@@ -398,18 +426,23 @@ export function createBot({
   bot.command("liqs", async (ctx) => {
     const wallet = selectWallet(await watches.listByChat(chatId(ctx)), ctx.match.trim());
     const history = await risk.getLiquidations(wallet.authority);
-    await ctx.reply(formatLiquidations(wallet, history), { ...html, reply_markup: riskKeyboard(wallet, "h") });
+    await ctx.reply(formatLiquidations(wallet, history), { ...html, reply_markup: moreBack(wallet) });
   });
 
   bot.command("demo", startDemo);
   bot.command("radar", (ctx) => showRadar(ctx));
 
-  bot.callbackQuery("onboard:watch", (ctx) => ctx.reply(formatPanel("Watch", [watchUsage]), html));
+  bot.callbackQuery("onboard:watch", (ctx) => ctx.reply(watchPrompt, html));
   bot.callbackQuery("onboard:demo", startDemo);
   bot.callbackQuery("onboard:radar", (ctx) => showRadar(ctx));
   bot.callbackQuery("radar:refresh", (ctx) => showRadar(ctx, true));
   bot.callbackQuery("home:positions", (ctx) => showPositions(ctx));
   bot.callbackQuery("home:radar", (ctx) => showRadar(ctx));
+  bot.callbackQuery(pasteWatchAction, async (ctx) => {
+    const authority = ctx.match[1];
+    if (ctx.chatId !== undefined && authority) await watchWallet(ctx, authority, undefined, "open");
+  });
+  bot.callbackQuery("paste:cancel", (ctx) => editPanel(ctx, "Watch canceled."));
   bot.callbackQuery(/^wallets:(\d+)$/u, (ctx) => showWallets(ctx, Number(ctx.match[1]), true));
   bot.callbackQuery(radarWatchAction, async (ctx) => {
     const [, rank, authority] = ctx.match;
@@ -450,14 +483,21 @@ export function createBot({
         break;
       }
       case "a":
-        await showRadar(ctx, true, wallet);
+        // Previously sent wallet cards can still open the standalone radar.
+        await showRadar(ctx);
+        break;
+      case "m":
+        await editPanel(ctx, formatPanel("More", [formatWallet(wallet)]), moreKeyboard(wallet));
+        break;
+      case "g":
+        await editPanel(ctx, formatRiskGlossary(), moreBack(wallet));
         break;
       case "t":
         await showStress(ctx, wallet, true);
         break;
       case "h": {
         const history = await risk.getLiquidations(wallet.authority);
-        await editPanel(ctx, formatLiquidations(wallet, history), riskKeyboard(wallet, "h"));
+        await editPanel(ctx, formatLiquidations(wallet, history), moreBack(wallet));
         break;
       }
       case "u":
@@ -486,7 +526,14 @@ export function createBot({
   registerLlmCommands(bot, llm);
 
   bot.on("message:text", async (ctx) => {
-    const answer = await qa.answer({ chatId: chatId(ctx) }, ctx.message.text);
+    const text = ctx.message.text;
+    const address = text.trim();
+    if (isWalletAddress(address)) {
+      const keyboard = new InlineKeyboard().text("Watch", `paste:watch:${address}`).text("Cancel", "paste:cancel");
+      await ctx.reply(`Watch <code>${shortAuthority(address)}</code>?`, { ...html, reply_markup: keyboard });
+      return;
+    }
+    const answer = await qa.answer({ chatId: chatId(ctx) }, text);
     const lines = answer.split("\n").flatMap((line) => line.match(/.{1,650}/gu) ?? [line]);
     await sendLines(ctx, "Q&A", lines.map(escapeHtml));
   });
@@ -498,11 +545,13 @@ export function createBot({
       const wallet = { authority: event.authority, label: watch?.label, watched: watch !== undefined };
       const options = { ...html, reply_markup: riskKeyboard(wallet, "o") };
       try {
-        const photo = await alertPhoto(event, wallet.label);
+        const [photo, action] = await Promise.all([alertPhoto(event, wallet.label), safetyAction(event.risk)]);
         if (photo) {
-          await bot.api.sendPhoto(chatId, photo, { ...options, caption: formatRiskCaption(event.risk, wallet.label, undefined, event) });
+          await bot.api.sendPhoto(chatId, photo, {
+            ...options, caption: formatRiskCaption(event.risk, wallet.label, undefined, event, undefined, action),
+          });
         } else {
-          await bot.api.sendMessage(chatId, formatAlert(event, wallet.label), options);
+          await bot.api.sendMessage(chatId, formatAlert(event, wallet.label, action), options);
         }
       } catch (error) {
         if (!(error instanceof GrammyError) || error.error_code !== 403) throw error;
