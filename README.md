@@ -2,6 +2,8 @@
 
 Read-only liquidation and funding monitor for Phoenix perps on Solana, delivered as a Telegram bot: [@emberperpbot](https://t.me/emberperpbot).
 
+![The Ember risk card during the /demo scenario: distance to liquidation falls from 26% to 3.3% as SOL drops](docs/brand/welcome.gif)
+
 ## The problem
 
 Perp positions get liquidated while their owners sleep or look at another chart. The exchange UI only helps while it is open. A distance like "8% from liquidation" also hides the real risk: on BTC that is a quiet week, on a small-cap it is one bad hour. Funding drains margin slowly and few traders add it up.
