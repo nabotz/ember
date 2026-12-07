@@ -35,17 +35,63 @@ class TtlCache<T> {
 export interface LiveSourceOptions {
   apiUrl?: string;
   timeoutMs?: number;
+  /** Max Phoenix requests in flight at once (shared by alerts, bot and radar). */
+  maxConcurrent?: number;
+}
+
+/** Thrown for non-2xx responses; carries what the 429 retry needs. */
+class HttpError extends Error {
+  constructor(message: string, readonly status: number, readonly retryAfterSeconds?: number) {
+    super(message);
+  }
+}
+
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms));
+
+/** Bounds concurrency, and retries rate-limited calls honoring Retry-After. */
+function createGate(maxConcurrent: number) {
+  let active = 0;
+  const queue: (() => void)[] = [];
+  async function slot<T>(fn: () => Promise<T>): Promise<T> {
+    if (active >= maxConcurrent) await new Promise<void>((r) => queue.push(r));
+    else active++;
+    try {
+      return await fn();
+    } finally {
+      const next = queue.shift();
+      if (next) next();
+      else active--;
+    }
+  }
+  return async function run<T>(fn: () => Promise<T>, tries = 4): Promise<T> {
+    for (let attempt = 0; ; attempt++) {
+      try {
+        return await slot(fn);
+      } catch (err) {
+        const e = err as { status?: number; retryAfterSeconds?: number };
+        if (e.status !== 429 || attempt >= tries - 1) throw err;
+        const backoff = e.retryAfterSeconds ? e.retryAfterSeconds * 1000 : 500 * 2 ** attempt;
+        await sleep(Math.min(backoff, 10_000) + Math.random() * 250);
+      }
+    }
+  };
 }
 
 export function createLiveSource(opts: LiveSourceOptions = {}): DataSource {
   const apiUrl = opts.apiUrl ?? "https://perp-api.phoenix.trade";
   const timeoutMs = opts.timeoutMs ?? 10_000;
   const client = createPhoenixClient({ apiUrl, ws: false } as Parameters<typeof createPhoenixClient>[0]);
+  const gate = createGate(opts.maxConcurrent ?? 4);
 
-  async function getJson<T>(path: string): Promise<T> {
-    const res = await fetch(`${apiUrl}${path}`, { signal: AbortSignal.timeout(timeoutMs) });
-    if (!res.ok) throw new Error(`Phoenix API ${path}: HTTP ${res.status}`);
-    return (await res.json()) as T;
+  function getJson<T>(path: string): Promise<T> {
+    return gate(async () => {
+      const res = await fetch(`${apiUrl}${path}`, { signal: AbortSignal.timeout(timeoutMs) });
+      if (!res.ok) {
+        const retryAfter = Number(res.headers.get("retry-after"));
+        throw new HttpError(`Phoenix API ${path}: HTTP ${res.status}`, res.status, retryAfter > 0 ? retryAfter : undefined);
+      }
+      return (await res.json()) as T;
+    });
   }
 
   const lots = new TtlCache<LotDecimals>(60 * MIN);
@@ -65,7 +111,7 @@ export function createLiveSource(opts: LiveSourceOptions = {}): DataSource {
 
     async getAccount(authority): Promise<AccountSnapshot> {
       const [raw, decimals] = await Promise.all([
-        client.api.traders().getTraderStateSnapshot(authority),
+        gate(() => client.api.traders().getTraderStateSnapshot(authority)),
         lotDecimals(),
       ]);
       return normalizeTraderState(raw as unknown as RawTraderState, decimals, Date.now());

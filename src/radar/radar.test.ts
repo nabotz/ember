@@ -92,8 +92,9 @@ describe("Liquidation Radar", () => {
     expect(await radar.top(3)).toHaveLength(3);
     expect(risk.getRisk).toHaveBeenCalledTimes(3);
     clock.mockReturnValue(start + 60_000);
-    await radar.top(1);
-    expect(risk.getRisk).toHaveBeenCalledTimes(6);
+    // Expired: answered instantly from the stale ranking while a re-rank runs in the background.
+    expect(await radar.top(1)).toEqual(one);
+    await vi.waitFor(() => expect(risk.getRisk).toHaveBeenCalledTimes(6));
   });
 
   it("accumulates discoveries across refreshes and persists first and last seen times", async () => {
@@ -124,7 +125,7 @@ describe("Liquidation Radar", () => {
     const radar = createRadar({ risk, walletsStore, seed: [close, newest], maxWallets: 2 });
 
     expect((await radar.top(5)).map(({ authority }) => authority)).toEqual([newest, past]);
-    expect(risk.getRisk.mock.calls).toEqual([[newest], [past]]);
+    expect(risk.getRisk.mock.calls).toEqual([[newest, { funding: false }], [past, { funding: false }]]);
     expect(await walletsStore.keys()).toEqual([far, past, newest]);
   });
 

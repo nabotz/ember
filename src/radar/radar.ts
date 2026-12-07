@@ -4,6 +4,8 @@ import type { JsonKvStore } from "../store/json-kv-store.js";
 
 const RANKING_TTL_MS = 60_000;
 const DEFAULT_REFRESH_MS = 20 * 60_000;
+/** Background re-ranking, so a /radar tap is answered from a warm ranking. */
+const SWEEP_EVERY_MS = 2 * 60_000;
 
 export interface RadarEntry {
   authority: string;
@@ -37,6 +39,7 @@ export function createRadar({
   log = () => {},
 }: RadarOptions) {
   let timer: ReturnType<typeof setInterval> | undefined;
+  let sweepTimer: ReturnType<typeof setInterval> | undefined;
   let refreshing: Promise<void> | undefined;
   let sweeping: Promise<RadarEntry[]> | undefined;
   let cached: { entries: RadarEntry[]; expiresAt: number } | undefined;
@@ -88,7 +91,8 @@ export function createRadar({
 
   async function score(authority: string): Promise<RadarEntry | undefined> {
     try {
-      const account = await risk.getRisk(authority);
+      // Ranking needs positions and volatility only; skipping funding saves most API calls.
+      const account = await risk.getRisk(authority, { funding: false });
       let closest: PositionRisk | undefined;
       let distance = Infinity;
       for (const position of account.positions) {
@@ -129,21 +133,36 @@ export function createRadar({
     );
   }
 
+  function startSweep(): Promise<RadarEntry[]> {
+    if (!sweeping) {
+      const version = walletVersion;
+      sweeping = sweep().then((entries) => {
+        if (version === walletVersion || !cached) cached = { entries, expiresAt: Date.now() + RANKING_TTL_MS };
+        return entries;
+      }).finally(() => { sweeping = undefined; });
+    }
+    return sweeping;
+  }
+
   return {
     async top(n: number): Promise<RadarEntry[]> {
       if (n <= 0) return [];
       if (cached && Date.now() < cached.expiresAt) return cached.entries.slice(0, n);
-      if (!sweeping) {
-        const version = walletVersion;
-        sweeping = sweep().then((entries) => {
-          if (version === walletVersion) cached = { entries, expiresAt: Date.now() + RANKING_TTL_MS };
-          return entries;
-        }).finally(() => { sweeping = undefined; });
+      // Stale-while-revalidate: answer from the last ranking (its age is shown) and re-rank in the background.
+      if (cached) {
+        startSweep().catch((error) => report(`Radar sweep failed: ${String(error)}`));
+        return cached.entries.slice(0, n);
       }
-      return (await sweeping).slice(0, n);
+      return (await startSweep()).slice(0, n);
     },
     refreshNow,
     start(): void {
+      if (sweepTimer === undefined) {
+        const warm = () => { startSweep().catch((error) => report(`Radar sweep failed: ${String(error)}`)); };
+        warm();
+        sweepTimer = setInterval(warm, SWEEP_EVERY_MS);
+        sweepTimer.unref();
+      }
       if (!discover || timer !== undefined) return;
       void refreshNow();
       timer = setInterval(() => { void refreshNow(); }, refreshMs);
@@ -151,7 +170,9 @@ export function createRadar({
     },
     stop(): void {
       clearInterval(timer);
+      clearInterval(sweepTimer);
       timer = undefined;
+      sweepTimer = undefined;
     },
   };
 }

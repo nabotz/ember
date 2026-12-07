@@ -27,8 +27,13 @@ export interface DataSource {
   getLiquidations(authority: string): Promise<LiquidationEvent[]>;
 }
 
+export interface RiskOptions {
+  /** Skip funding history (cheaper; funding summary comes back empty). Default true. */
+  funding?: boolean;
+}
+
 export interface RiskService {
-  getRisk(authority: string): Promise<AccountRisk>;
+  getRisk(authority: string, opts?: RiskOptions): Promise<AccountRisk>;
   getFunding(authority: string): Promise<FundingSummary>;
   whatIf(authority: string, shocks: PriceShock[]): Promise<WhatIfResult>;
   getLiquidations(authority: string): Promise<LiquidationEvent[]>;
