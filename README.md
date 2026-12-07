@@ -2,7 +2,30 @@
 
 **Know before you burn.** Read-only liquidation and funding copilot for Phoenix perps traders on Solana, delivered as a Telegram bot.
 
-<!-- PITCH: written by Claude -->
+## The problem
+
+Perp traders get liquidated while they sleep, commute, or stare at a different chart. The exchange UI only helps while it is open, and "8% from liquidation" means very different things on BTC and on a memecoin. Funding is a slow leak that most traders never add up until it has eaten their margin.
+
+## What Ember does
+
+Ember watches a Phoenix perps wallet from the outside, with **no wallet connect, no signing and no API key**, and talks to you in Telegram:
+
+- **How close is liquidation, really?** Each position's distance to Phoenix's own liquidation price, in percent *and* in units of that market's 24h realized volatility (σ). "1.3% away, 0.3σ" says *one ordinary hour can end this*.
+- **Tell me before, not after.** A tiered alert ladder (🔵 watch → 🟡 warning → 🟠 danger → 🔴 critical) escalates immediately and stays quiet while nothing changes. It also flags new liquidations in the wallet's history.
+- **What is funding costing me?** Net paid/received over 24h and 7d, today's run-rate, and *how many days until funding alone eats your margin buffer*.
+- **What if?** `/whatif SOL -15` reprices the account with a margin model that reproduces Phoenix's liquidation price on live data.
+- **Liquidation radar.** `/radar` lists real Phoenix wallets closest to liquidation right now, found by reading Solana transaction logs. One tap watches one.
+- **Ask in plain words** ("which position is most at risk?", "kalau SOL turun 10%?") with a keyword router that always works, or your own LLM key (BYOK) for free-form questions. The same tools are exposed over **MCP**, so agents like Claude can use them too.
+
+**Who it's for:** Phoenix traders who can't watch the screen 24/7, people following other traders' wallets, and community or desk risk monitors.
+
+## Why Solana, why Phoenix
+
+- **Risk is public on-chain, so a copilot can be read-only.** Phoenix positions, margin and liquidation history live on Solana and are served by a public API. Anyone can monitor any wallet without custody or credentials; on a centralized exchange the same tool would need your API key.
+- **Same numbers as the exchange.** Ember reads Phoenix's own liquidation prices and risk tiers through the Rise SDK. Its what-if model is tested against Phoenix's live values: $214.00 modeled vs $214.01 from the API on the fixture wallet.
+- **Block-speed markets need fast warnings.** Solana produces a block about every 400 ms, and a perp can go from danger to liquidated within minutes. Ember polls every 15 s and alerts on the first worsening reading.
+- **Only possible on an open ledger.** The radar finds active traders by walking Phoenix fills → Solana transaction logs → trader PDA → wallet.
+- **Sustainable by design.** The core is free and stateless apart from a JSON store. LLM costs are carried by the user's own key (BYOK), so serving more users costs almost nothing. A natural next step is a one-tap "reduce position" link routed with a Phoenix Flight builder code; it is not built, since Ember is read-only today.
 
 ## Try it
 
@@ -12,6 +35,7 @@ Commands to try first:
 
 - `/start` — intro card with buttons to watch a wallet or start the demo
 - `/demo` — a scripted ~3-minute liquidation scenario, no wallet needed
+- `/radar` — real Phoenix wallets closest to liquidation right now, one tap to watch
 - `/watch <address>` — watch any public Solana wallet (read-only, no signing)
 - `/status` — risk card for your watched wallet
 - `/funding` — funding paid or received over 24h and 7d
@@ -32,6 +56,7 @@ Commands to try first:
 | `/whatif <SYMBOL> <±percent>` | Simulate one market move, e.g. `/whatif SOL -10` |
 | `/liqs [wallet]` | Past liquidation events for the wallet |
 | `/demo` | Play the recorded liquidation scenario |
+| `/radar` | Real Phoenix wallets closest to liquidation right now, with one-tap Watch buttons |
 | `/setllm <preset> <model> <apiKey>` | Save your own LLM key (private chat only) |
 | `/llm` | Show the LLM provider and last four characters of your key |
 | `/unsetllm` | Delete your LLM settings |
@@ -72,6 +97,7 @@ Trader state comes from `GET /v1/trader/state/{authority}` through the Rise SDK;
 | `src/mcp/` | stdio MCP server exposing the same tool registry |
 | `src/store/` | JSON-file stores (watches, per-chat settings) and the AES-256-GCM secret box |
 | `src/discover/` | Trader discovery: fills → transaction logs → trader PDA → wallet authority |
+| `src/radar/` | Liquidation radar: accumulates discovered wallets and ranks them by distance to liquidation |
 
 ## Accuracy
 
@@ -140,6 +166,7 @@ npm start
 | `POLL_INTERVAL_MS` | no | `15000` | How often each watched wallet is re-read |
 | `DATA_DIR` | no | `./data` | Directory for the JSON stores, created on demand |
 | `EMBER_SECRET` | for `/setllm` | — | 32 bytes as 64 hex chars, the AES-256-GCM key for user LLM keys |
+| `SOLANA_RPC_URL` | no | `https://api.mainnet-beta.solana.com` | RPC for radar discovery; a dedicated endpoint (e.g. a free Helius key) finds far more wallets |
 
 Without `EMBER_SECRET` the bot logs a warning, `/setllm` is disabled, and keyword Q&A answers everything.
 
@@ -157,7 +184,7 @@ npm run find-traders
 npm run find-traders -- --symbols SOL,BTC --fills 100 --rpc https://your-dedicated-rpc
 ```
 
-Phoenix fills carry no wallet, so this script walks fills → transaction logs → trader PDA → authority, scores every wallet it finds with the same risk engine the bot uses, prints them closest-to-liquidation first, and writes them to `DATA_DIR/traders.json`. The default RPC is the public mainnet endpoint, which throttles `getTransaction` heavily; set `SOLANA_RPC_URL` (or pass `--rpc`) to a dedicated endpoint for a complete run. Note that `SOLANA_RPC_URL` is not in `.env.example` and this script does not load `.env`, so export it in the shell.
+Phoenix fills carry no wallet, so this script walks fills → transaction logs → trader PDA → authority, scores every wallet it finds with the same risk engine the bot uses, prints them closest-to-liquidation first, and writes them to `DATA_DIR/traders.json`. The default RPC is the public mainnet endpoint, which throttles `getTransaction` heavily; set `SOLANA_RPC_URL` (or pass `--rpc`) to a dedicated endpoint for a complete run. The bot reads `SOLANA_RPC_URL` from `.env` for the radar's background discovery; this script does not load `.env`, so export it in the shell or pass `--rpc`.
 
 ## Deploy
 
@@ -182,7 +209,16 @@ The repo ships a pm2 ecosystem file and `deploy/ember.service` as an alternative
 
 ## Built during the hackathon
 
-<!-- BUILT-DURING: written by Claude -->
+Ember is a new project, built from scratch during the hackathon. The first commit is from December 7, 2026, and the full history is in this repo. Everything in `src/`, `scripts/`, `deploy/` and `fixtures/` was written for this submission:
+
+- Phoenix data layer (Rise SDK + REST), normalization, and a replay source for the demo
+- risk engine: liquidation distance in σ, a linear margin model checked against Phoenix's own liquidation price, funding summaries and runway, what-if shocks
+- alert state machine (per-position escalation, confirmed recoveries, liquidation detection, anti-flap cooldown)
+- Telegram bot, keyword Q&A (English/Indonesian), BYOK LLM adapters, MCP server
+- trader discovery from Solana transaction logs and the liquidation radar
+- VPS deployment (pm2/systemd)
+
+Open-source components used as dependencies: [`@ellipsis-labs/rise`](https://www.npmjs.com/package/@ellipsis-labs/rise) (Phoenix SDK), [grammY](https://grammy.dev), [zod](https://zod.dev), [`@modelcontextprotocol/sdk`](https://www.npmjs.com/package/@modelcontextprotocol/sdk), dotenv, and vitest/tsx/TypeScript for development.
 
 ## License
 
