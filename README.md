@@ -91,6 +91,7 @@ Trader state comes from `GET /v1/trader/state/{authority}` through the Rise SDK;
 | `src/mcp/` | stdio MCP server exposing the same tool registry |
 | `src/store/` | JSON-file stores (watches, per-chat settings) and the AES-256-GCM secret box |
 | `src/discover/` | Trader discovery: fills → transaction logs → trader PDA → wallet authority |
+| `src/render/` | Image risk card: SVG built in code, rasterized with resvg using bundled OFL fonts |
 | `src/radar/` | Liquidation radar: accumulates discovered wallets and ranks them by distance to liquidation |
 
 ## Accuracy
