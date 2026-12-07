@@ -13,7 +13,8 @@
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "fixtures:snapshot": "tsx scripts/snapshot-fixtures.ts",
-    "mcp": "tsx src/mcp/server.ts"
+    "mcp": "tsx src/mcp/server.ts",
+    "find-traders": "tsx scripts/find-traders.ts"
   },
   "license": "MIT",
   "dependencies": {
