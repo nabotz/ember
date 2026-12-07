@@ -2,6 +2,7 @@
 // stress scenarios, what it takes to get safe, funding drift of the
 // liquidation price, correlations between held markets, and class exposure.
 import {
+  ALERT_LEVELS,
   RISK_TIERS,
   type AccountSnapshot,
   type AssetClass,
@@ -17,12 +18,16 @@ import {
   type Subaccount,
 } from "../core/types.js";
 import { assessRisk, SIGMA_LADDER, PCT_LADDER } from "./engine.js";
-import { applyShocks, estimateLiquidationPrice } from "./margin-model.js";
+import { applyShocks, estimateLiquidationPrice, tierFor } from "./margin-model.js";
 
 const HOUR = 3_600_000;
+const DAY = 24 * HOUR;
 const LIQUIDATABLE = RISK_TIERS.indexOf("liquidatable");
-/** Stress shocks are capped so a huge-vol market can't imply a price below zero. */
+const WATCH = ALERT_LEVELS.indexOf("watch");
+/** Stress shocks are capped so a huge-vol market can't imply a price at or below zero. */
 const MAX_SHOCK = 0.9;
+/** Unknown volatility is treated as a 5% day. */
+const FALLBACK_VOL = 0.05;
 
 export interface AnalysisInput {
   snapshot: AccountSnapshot;
@@ -35,6 +40,7 @@ export interface AnalysisInput {
 
 const sideSign = (p: Position) => (p.side === "long" ? 1 : -1);
 const allPositions = (s: AccountSnapshot) => s.subaccounts.flatMap((sub) => sub.positions.map((p) => ({ sub, p })));
+const usable = (p: Position) => Number.isFinite(p.markPrice) && p.markPrice > 0 && Number.isFinite(p.size) && p.size > 0;
 
 function liquidatableIndexes(s: AccountSnapshot): Set<number> {
   return new Set(s.subaccounts.filter((x) => RISK_TIERS.indexOf(x.riskTier) >= LIQUIDATABLE).map((x) => x.index));
@@ -50,19 +56,34 @@ function runScenario(input: AnalysisInput, label: string, shocks: PriceShock[]):
   return { label, level: risk.level, riskTier: risk.riskTier, bufferUsd: risk.bufferUsd, liquidated };
 }
 
-/** Adverse k-sigma day for every position at once (perfectly correlated: a conservative bound), plus class-wide moves. */
-export function stressTest(input: AnalysisInput): StressRow[] {
-  const held = allPositions(input.snapshot);
-  if (held.length === 0) return [];
-  const rows: StressRow[] = [];
-  const bySymbol = new Map(held.map(({ p }) => [p.symbol, p]));
+const worse = (a: StressRow, b: StressRow) => (b.bufferUsd < a.bufferUsd ? b : a);
 
+/**
+ * Adverse k-sigma day for every position at once (a conservative, perfectly
+ * correlated bound), plus class-wide moves. A symbol held both long and short
+ * (in different subaccounts) can't move against both, so both directions are
+ * tried and the worse outcome is reported.
+ */
+export function stressTest(input: AnalysisInput): StressRow[] {
+  const held = allPositions(input.snapshot).filter(({ p }) => usable(p));
+  if (held.length === 0) return [];
+  const sides = new Map<string, Set<Position["side"]>>();
+  for (const { p } of held) sides.set(p.symbol, (sides.get(p.symbol) ?? new Set()).add(p.side));
+  const mixed = [...sides].filter(([, s]) => s.size > 1).map(([sym]) => sym);
+  const unknownVol = [...sides.keys()].some((s) => !input.vols[s]);
+
+  const rows: StressRow[] = [];
   for (const k of [1, 2, 3]) {
-    const shocks = [...bySymbol.values()].map((p) => {
-      const vol = input.vols[p.symbol] ?? 0.05; // unknown vol: assume a 5% day
-      return { symbol: p.symbol, pct: -sideSign(p) * Math.min(MAX_SHOCK, k * vol) };
-    });
-    rows.push(runScenario(input, `Every position ${k}σ against you`, shocks));
+    const shocksFor = (mixedDir: 1 | -1) =>
+      [...sides].map(([symbol, s]) => {
+        const vol = input.vols[symbol] || FALLBACK_VOL;
+        const dir = s.size > 1 ? mixedDir : s.has("long") ? -1 : 1;
+        return { symbol, pct: dir * Math.min(MAX_SHOCK, k * vol) };
+      });
+    const label = `Every position ${k}σ against you${unknownVol ? " (5%/day where vol unknown)" : ""}`;
+    let row = runScenario(input, label, shocksFor(-1));
+    if (mixed.length) row = worse(row, runScenario(input, label, shocksFor(1)));
+    rows.push(row);
   }
 
   const classOf = (s: string) => input.classes[s] ?? "other";
@@ -74,111 +95,162 @@ export function stressTest(input: AnalysisInput): StressRow[] {
     ["commodities", "Commodities", -0.05],
   ];
   for (const [cls, name, pct] of moves) {
-    const symbols = [...bySymbol.keys()].filter((s) => classOf(s) === cls);
+    const symbols = [...sides.keys()].filter((s) => classOf(s) === cls);
     if (symbols.length === 0) continue;
-    // An up-move only matters for shorts.
-    if (pct > 0 && !symbols.some((s) => bySymbol.get(s)!.side === "short")) continue;
+    // An up-move only matters if some position in the class is short.
+    if (pct > 0 && !symbols.some((s) => sides.get(s)!.has("short"))) continue;
     const sign = pct > 0 ? "+" : "−";
     rows.push(runScenario(input, `${name} ${sign}${Math.abs(pct * 100)}%`, symbols.map((symbol) => ({ symbol, pct }))));
   }
   return rows;
 }
 
-/** Distance (fraction of mark) of `p` from its liquidation price given subaccount EC/MM totals. */
-function distanceAt(p: Position, ec: number, mm: number, qFactor: number): number | null {
-  const s = sideSign(p);
-  const denom = qFactor * (s * p.size - p.maintenanceMarginUsd / p.markPrice);
-  if (denom === 0) return null;
-  const liq = p.markPrice + (mm - ec) / denom;
-  return (s * (p.markPrice - liq)) / p.markPrice;
+/** Re-derive tier and liquidation prices for a hypothetically changed subaccount. */
+function reprice(sub: Subaccount): Subaccount {
+  const next = { ...sub };
+  next.riskTier = tierFor(next);
+  next.positions = next.positions.map((p) => ({ ...p, liquidationPrice: estimateLiquidationPrice(next, p) }));
+  return next;
+}
+
+function levelOf(input: AnalysisInput, snapshot: AccountSnapshot, sub: number, symbol: string): number {
+  const risk = assessRisk({ snapshot, vols: input.vols, funding: [], now: input.now });
+  const p = risk.positions.find((x) => x.subaccountIndex === sub && x.symbol === symbol);
+  return p ? ALERT_LEVELS.indexOf(p.level) : Infinity;
+}
+
+function withSub(snapshot: AccountSnapshot, sub: Subaccount): AccountSnapshot {
+  return { ...snapshot, subaccounts: snapshot.subaccounts.map((s) => (s.index === sub.index ? sub : s)) };
+}
+
+function deposit(sub: Subaccount, usd: number): Subaccount {
+  return reprice({
+    ...sub,
+    collateralUsd: sub.collateralUsd + usd,
+    effectiveCollateralUsd: sub.effectiveCollateralUsd + usd,
+    portfolioValueUsd: sub.portfolioValueUsd + usd,
+  });
+}
+
+/** Close fraction f of one position at mark: PnL is realized into collateral (EC unchanged); size and margins shrink. */
+function reduce(sub: Subaccount, symbol: string, f: number): Subaccount {
+  const p = sub.positions.find((x) => x.symbol === symbol)!;
+  const k = 1 - f;
+  const cancelRatio = sub.initialMarginUsd > 0 ? sub.cancelMarginUsd / sub.initialMarginUsd : 0.75;
+  const initialMarginUsd = sub.initialMarginUsd - f * p.initialMarginUsd;
+  return reprice({
+    ...sub,
+    initialMarginUsd,
+    cancelMarginUsd: initialMarginUsd * cancelRatio,
+    maintenanceMarginUsd: sub.maintenanceMarginUsd - f * p.maintenanceMarginUsd,
+    unrealizedPnlUsd: sub.unrealizedPnlUsd - f * p.unrealizedPnlUsd,
+    positions: sub.positions.map((x) =>
+      x.symbol === symbol
+        ? {
+            ...x,
+            size: x.size * k,
+            notionalUsd: x.notionalUsd * k,
+            unrealizedPnlUsd: x.unrealizedPnlUsd * k,
+            initialMarginUsd: x.initialMarginUsd * k,
+            maintenanceMarginUsd: x.maintenanceMarginUsd * k,
+          }
+        : x,
+    ),
+  });
+}
+
+/** Smallest x in [0, hi] with ok(x), assuming ok is monotonic; null when ok(hi) is false. */
+function search(ok: (x: number) => boolean, hi: number, iterations = 60): number | null {
+  if (ok(0)) return 0;
+  if (!ok(hi)) return null;
+  let lo = 0;
+  for (let i = 0; i < iterations; i++) {
+    const mid = (lo + hi) / 2;
+    if (ok(mid)) hi = mid;
+    else lo = mid;
+  }
+  return hi;
 }
 
 /**
- * Deposit or reduction that brings the most at-risk position back to the
- * "watch" boundary (2.5σ, or 10% when vol is unknown). Uses the cross-margin
- * liquidation equation; reducing at mark realizes PnL into collateral, so EC
- * is unchanged while size and maintenance shrink. Fees are ignored.
+ * Deposit, or fraction to close, that brings the most at-risk position back
+ * to WATCH or safer as the engine itself grades it: sigma/percent ladder,
+ * the 1.5% hard floor and Phoenix's tier (initial margin) all count. The
+ * deposit must reach that position's own subaccount: an isolated account is
+ * not helped by cross collateral. Resting orders and fees are ignored.
  */
 export function safetyPlan(input: AnalysisInput, mostAtRisk: { symbol: string; subaccountIndex: number } | undefined): SafetyPlan | null {
   if (!mostAtRisk) return null;
   const sub = input.snapshot.subaccounts.find((s) => s.index === mostAtRisk.subaccountIndex);
   const p = sub?.positions.find((x) => x.symbol === mostAtRisk.symbol);
-  if (!sub || !p || p.markPrice <= 0 || p.size <= 0) return null;
-  const current = distanceAt(p, sub.effectiveCollateralUsd, sub.maintenanceMarginUsd, 1);
-  if (current === null) return null;
+  // No Phoenix liquidation price means nothing to move away from.
+  if (!sub || !p || !usable(p) || p.liquidationPrice === null) return null;
 
-  const vol = input.vols[p.symbol] ?? null;
-  const sigmaTarget = SIGMA_LADDER.find(([l]) => l === "warning")![1]; // watch starts here
+  const vol = input.vols[p.symbol] || null;
+  const sigmaTarget = SIGMA_LADDER.find(([l]) => l === "warning")![1];
   const pctTarget = PCT_LADDER.find(([l]) => l === "warning")![1];
-  const target = vol ? sigmaTarget * vol : pctTarget;
+  const current = (sideSign(p) * (p.markPrice - p.liquidationPrice)) / p.markPrice;
   const base = {
     symbol: p.symbol,
     side: p.side,
+    subaccountIndex: sub.index,
     targetLevel: "watch" as const,
-    targetDistancePct: target,
+    targetDistancePct: vol ? sigmaTarget * vol : pctTarget,
     targetSigma: vol ? sigmaTarget : null,
     currentDistancePct: current,
   };
-  if (current >= target) return { ...base, addCollateralUsd: 0, reduceFraction: 0 };
+  const safe = (snap: AccountSnapshot) => levelOf(input, snap, sub.index, p.symbol) <= WATCH;
+  if (safe(input.snapshot)) return { ...base, addCollateralUsd: 0, reduceFraction: 0 };
 
-  const s = sideSign(p);
-  const liqTarget = p.markPrice * (1 - s * target);
-  const ecNeeded = sub.maintenanceMarginUsd - (liqTarget - p.markPrice) * (s * p.size - p.maintenanceMarginUsd / p.markPrice);
-  const addCollateralUsd = Math.max(0, ecNeeded - sub.effectiveCollateralUsd);
-
-  // Closing fraction f scales this position's size and maintenance by (1 - f).
-  const distAfterClose = (f: number) =>
-    distanceAt(p, sub.effectiveCollateralUsd, sub.maintenanceMarginUsd - f * p.maintenanceMarginUsd, 1 - f) ?? -Infinity;
-  let reduceFraction: number | null = null;
-  if (distAfterClose(0.99) >= target) {
-    let lo = 0;
-    let hi = 0.99;
-    for (let i = 0; i < 50; i++) {
-      const mid = (lo + hi) / 2;
-      if (distAfterClose(mid) >= target) hi = mid;
-      else lo = mid;
-    }
-    reduceFraction = hi;
-  }
-  return { ...base, addCollateralUsd, reduceFraction };
+  // Upper bound: enough collateral to cover the whole notional twice over.
+  const addHi = 2 * p.notionalUsd + sub.initialMarginUsd + Math.abs(sub.effectiveCollateralUsd);
+  const add = search((x) => safe(withSub(input.snapshot, deposit(sub, x))), addHi);
+  const cut = search((f) => safe(withSub(input.snapshot, reduce(sub, p.symbol, f))), 0.9999);
+  if (add === null) return null;
+  return { ...base, addCollateralUsd: add, reduceFraction: cut };
 }
 
-/** Liquidation price now and after 7 days of the subaccount's current funding run-rate. */
+/**
+ * Liquidation price now (Phoenix's) and after 7 days at the subaccount's
+ * current funding run-rate. Only projected when every open leg in that
+ * subaccount has a fresh, finite rate; mark stands in for index.
+ */
 export function fundingDrift(input: AnalysisInput, mostAtRisk: { symbol: string; subaccountIndex: number } | undefined): FundingDrift | null {
   if (!mostAtRisk) return null;
   const sub = input.snapshot.subaccounts.find((s) => s.index === mostAtRisk.subaccountIndex);
   const p = sub?.positions.find((x) => x.symbol === mostAtRisk.symbol);
-  if (!sub || !p) return null;
+  if (!sub || !p || p.liquidationPrice === null) return null;
 
   const latest = new Map<string, { at: number; rate: number }>();
   for (const f of input.funding) {
-    if (input.now - f.timestamp > 3 * HOUR || f.timestamp > input.now) continue;
+    if (input.now - f.timestamp > 3 * HOUR || f.timestamp > input.now || !Number.isFinite(f.ratePctHourly)) continue;
     const prev = latest.get(f.symbol);
     if (!prev || f.timestamp > prev.at) latest.set(f.symbol, { at: f.timestamp, rate: f.ratePctHourly });
   }
   let perDayUsd = 0;
-  let known = false;
   for (const q of sub.positions) {
     const r = latest.get(q.symbol);
-    if (!r) continue;
-    known = true;
+    if (!r) return null; // incomplete coverage: a partial projection would mislead
     perDayUsd += -sideSign(q) * q.notionalUsd * (r.rate / 100) * 24;
   }
-  if (!known) return null;
+  if (!Number.isFinite(perDayUsd)) return null;
 
-  const liqNow = estimateLiquidationPrice(sub, p);
-  const later: Subaccount = { ...sub, effectiveCollateralUsd: sub.effectiveCollateralUsd + 7 * perDayUsd };
-  const liqIn7d = estimateLiquidationPrice(later, p);
-  if (liqNow === null || liqIn7d === null) return null;
-  return { symbol: p.symbol, perDayUsd, liqNow, liqIn7d };
+  // Anchor to Phoenix's own trigger; the model supplies only the 7-day shift.
+  const modelNow = estimateLiquidationPrice(sub, p);
+  const modelLater = estimateLiquidationPrice({ ...sub, effectiveCollateralUsd: sub.effectiveCollateralUsd + 7 * perDayUsd }, p);
+  if (modelNow === null || modelLater === null) return null;
+  const liqIn7d = p.liquidationPrice + (modelLater - modelNow);
+  if (!Number.isFinite(liqIn7d) || liqIn7d <= 0) return null;
+  return { symbol: p.symbol, perDayUsd, liqNow: p.liquidationPrice, liqIn7d };
 }
 
-function hourlyReturns(candles: Candle[]): Map<number, number> {
+function hourlyReturns(candles: Candle[], since: number): Map<number, number> {
   const out = new Map<number, number>();
   const bars = [...candles].sort((a, b) => a.t - b.t);
   for (let i = 1; i < bars.length; i++) {
     const a = bars[i - 1]!;
     const b = bars[i]!;
+    if (b.t < since) continue;
     if (b.t - a.t === HOUR && a.c > 0 && b.c > 0) out.set(b.t, Math.log(b.c / a.c));
   }
   return out;
@@ -202,22 +274,29 @@ export function pearson(xs: number[], ys: number[]): number | null {
   return sxx > 0 && syy > 0 ? sxy / Math.sqrt(sxx * syy) : null;
 }
 
-/** Strongest pairwise correlations between held markets (≥ 48 shared hourly returns). */
+/**
+ * Strongest pairwise correlations over the trailing 7 days (≥ 48 shared
+ * hourly returns), classified by each market's NET signed exposure across
+ * subaccounts. Markets netting to ~zero are left out.
+ */
 export function correlations(input: AnalysisInput, minOverlap = 48): CorrelationPair[] {
-  const sides = new Map<string, Position["side"]>();
-  for (const { p } of allPositions(input.snapshot)) if (!sides.has(p.symbol)) sides.set(p.symbol, p.side);
-  const symbols = [...sides.keys()].filter((s) => (input.candles[s]?.length ?? 0) > minOverlap);
-  const returns = new Map(symbols.map((s) => [s, hourlyReturns(input.candles[s]!)]));
+  const net = new Map<string, number>();
+  for (const { p } of allPositions(input.snapshot)) {
+    if (usable(p)) net.set(p.symbol, (net.get(p.symbol) ?? 0) + sideSign(p) * p.notionalUsd);
+  }
+  const gross = [...net.values()].reduce((a, v) => a + Math.abs(v), 0);
+  const since = input.now - 7 * DAY;
+  const symbols = [...net.keys()].filter((s) => Math.abs(net.get(s)!) > gross * 1e-3 && (input.candles[s]?.length ?? 0) > minOverlap);
+  const returns = new Map(symbols.map((s) => [s, hourlyReturns(input.candles[s]!, since)]));
   const pairs: CorrelationPair[] = [];
   for (let i = 0; i < symbols.length; i++) {
     for (let j = i + 1; j < symbols.length; j++) {
       const a = symbols[i]!;
       const b = symbols[j]!;
-      const ra = returns.get(a)!;
       const rb = returns.get(b)!;
       const xs: number[] = [];
       const ys: number[] = [];
-      for (const [t, x] of ra) {
+      for (const [t, x] of returns.get(a)!) {
         const y = rb.get(t);
         if (y !== undefined) {
           xs.push(x);
@@ -226,8 +305,8 @@ export function correlations(input: AnalysisInput, minOverlap = 48): Correlation
       }
       if (xs.length < minOverlap) continue;
       const rho = pearson(xs, ys);
-      if (rho === null) continue;
-      const sameSide = sides.get(a) === sides.get(b);
+      if (rho === null || !Number.isFinite(rho)) continue;
+      const sameSide = Math.sign(net.get(a)!) === Math.sign(net.get(b)!);
       pairs.push({ a, b, rho, effect: (rho > 0) === sameSide ? "concentrates" : "hedges" });
     }
   }
@@ -237,6 +316,7 @@ export function correlations(input: AnalysisInput, minOverlap = 48): Correlation
 export function classExposure(input: AnalysisInput): ClassExposure[] {
   const by = new Map<AssetClass, ClassExposure>();
   for (const { p } of allPositions(input.snapshot)) {
+    if (!usable(p)) continue;
     const cls = input.classes[p.symbol] ?? "other";
     const e = by.get(cls) ?? { assetClass: cls, longUsd: 0, shortUsd: 0 };
     if (p.side === "long") e.longUsd += p.notionalUsd;

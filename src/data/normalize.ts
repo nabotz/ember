@@ -106,6 +106,7 @@ export function normalizeTraderState(
       if (decimals === undefined) throw new Error(`unknown market ${p.symbol}`);
       const size = Math.abs(lots) / 10 ** decimals;
       const pm = m?.positions[p.symbol];
+      if (m && !pm) throw new MarginUnavailableError(raw.authority, s.subaccountIndex, `no margin row for ${p.symbol}`);
       const signedValue = num(pm?.positionValue);
       const notionalUsd = Math.abs(signedValue);
       const markPrice = size > 0 ? notionalUsd / size : 0;

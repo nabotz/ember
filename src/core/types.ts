@@ -223,6 +223,8 @@ export interface StressRow {
 export interface SafetyPlan {
   symbol: string;
   side: Side;
+  /** Subaccount the deposit must reach: 0 = cross margin, > 0 = isolated (fund it via a transfer into that account). */
+  subaccountIndex?: number;
   /** Target level name and distance, e.g. "watch" at 2.5σ. */
   targetLevel: AlertLevel;
   targetDistancePct: number;
