@@ -4,11 +4,13 @@ import { join } from "node:path";
 import { InputFile } from "grammy";
 import type { InlineKeyboardMarkup, User } from "grammy/types";
 import { describe, expect, it, vi } from "vitest";
-import type { AlertEvent } from "../core/types.js";
+import { DEFAULT_CHAT_SETTINGS } from "../core/ports.js";
+import type { AlertEvent, ChatSettings, Digest, MarketFunding } from "../core/types.js";
 import type { LlmConfig, LlmSettingsDeps } from "../qa/llm/index.js";
 import type { RadarEntry } from "../radar/radar.js";
 import { JsonKvStore } from "../store/json-kv-store.js";
 import { decryptSecret } from "../store/secret-box.js";
+import { BOT_COMMANDS } from "./commands.js";
 import { createBot, type BotDeps } from "./index.js";
 import { criticalRisk, dangerRisk, FakeDemoControl, FakeRiskService, MemoryWatchStore, okRisk } from "./fakes.js";
 
@@ -22,12 +24,15 @@ type SentMessage = {
   upload?: InputFile;
 };
 
-function setup(llm?: LlmSettingsDeps, radar?: BotDeps["radar"], cards?: BotDeps["cards"]) {
+function setup(
+  llm?: LlmSettingsDeps, radar?: BotDeps["radar"], cards?: BotDeps["cards"],
+  extra?: Pick<BotDeps, "settings" | "markets" | "digest">,
+) {
   const risk = new FakeRiskService();
   const watches = new MemoryWatchStore();
   const demo = new FakeDemoControl();
   const qa = { answer: vi.fn().mockResolvedValue("Status <unsafe> & ready") };
-  const { bot, alertSink } = createBot({ token: "123:test-token", risk, watches, demo, qa, llm, radar, cards });
+  const { bot, alertSink, digestSink } = createBot({ token: "123:test-token", risk, watches, demo, qa, llm, radar, cards, ...extra });
   bot.botInfo = {
     id: 123, is_bot: true, first_name: "ember", username: "ember_test_bot",
     can_join_groups: false, can_read_all_group_messages: false, supports_guest_queries: false,
@@ -117,26 +122,56 @@ function setup(llm?: LlmSettingsDeps, radar?: BotDeps["radar"], cards?: BotDeps[
   }
 
   return {
-    risk, watches, demo, qa, alertSink, say, click, latest, sent, deleteMessage,
+    risk, watches, demo, qa, alertSink, digestSink, say, click, latest, sent, deleteMessage,
     setError: (error_code: number, description = "Fake Telegram response") => { telegramError = { error_code, description }; },
   };
 }
 
-function button(message: SentMessage, text: string): string {
-  const found = message.reply_markup?.inline_keyboard.flat().find((item) => item.text === text);
+function button(message: SentMessage, text: string, index = 0): string {
+  const found = message.reply_markup?.inline_keyboard.flat().filter((item) => item.text === text)[index];
   if (!found || !("callback_data" in found)) throw new Error(`Missing callback button '${text}'`);
   expect(Buffer.byteLength(found.callback_data)).toBeLessThan(64);
   return found.callback_data;
 }
 
+function memorySettings(initial = DEFAULT_CHAT_SETTINGS) {
+  const saved = new Map<number, ChatSettings>();
+  const get = vi.fn(async (id: number) => ({ ...(saved.get(id) ?? initial) }));
+  const update = vi.fn(async (id: number, patch: Partial<ChatSettings>) => {
+    const prefs = { ...(await get(id)), ...patch };
+    saved.set(id, prefs);
+    return prefs;
+  });
+  return { get, update };
+}
+
 describe("ember Telegram bot", () => {
+  it("publishes the command menu in order and uses the same commands and descriptions in help", async () => {
+    const names = ["positions", "radar", "watch", "wallets", "funding", "rates", "whatif", "mute", "settings", "demo", "help"];
+    expect(BOT_COMMANDS.map(({ command }) => command)).toEqual(names);
+    const { say } = setup();
+    const help = (await say("/help")).text;
+    expect([...help.matchAll(/<code>\/(\w+)/gu)].map(([, name]) => name)).toEqual(names);
+    expect([...help.matchAll(/<b>(Monitor|Markets|Settings)<\/b>/gu)].map(([, group]) => group))
+      .toEqual(["Monitor", "Markets", "Settings"]);
+    for (const { command, description } of BOT_COMMANDS) {
+      expect(description.length).toBeGreaterThan(0);
+      expect(description.length).toBeLessThanOrEqual(256);
+      expect(help).toMatch(new RegExp(`/${command}[^\\n]* · ${description}`, "u"));
+    }
+  });
+
   it("onboards users and saves a watch only after a successful lookup", async () => {
     const { say, click, risk, watches } = setup();
     const lookup = vi.spyOn(risk, "getRisk");
     const welcome = await say("/start");
     expect(welcome.text).toContain("Phoenix · Read-only");
-    expect(button(welcome, "Demo")).toBeTruthy();
-    expect((await click(button(welcome, "Watch a wallet"))).text).toContain("/watch &lt;address&gt;");
+    expect(welcome.text).toContain("Read-only Phoenix risk monitor.\nNo wallet connect, no signing.");
+    expect(welcome.reply_markup?.inline_keyboard.flat().map(({ text }) => text)).toEqual([
+      "Try the demo", "Liquidation radar", "How to watch a wallet",
+    ]);
+    expect((await say("/home")).text).toBe(welcome.text);
+    expect((await click(button(welcome, "How to watch a wallet"))).text).toContain("/watch &lt;address&gt;");
     expect((await say(`/watch ${"O".repeat(44)}`)).text).toContain("valid base58 Solana address");
     expect(lookup).not.toHaveBeenCalled();
     expect((await say(`/watch ${"A".repeat(44)}`)).text).toContain("Wallet data unavailable");
@@ -154,10 +189,11 @@ describe("ember Telegram bot", () => {
   });
 
   it("resolves each chat's watches, including the short references copied from /list", async () => {
-    const { say, click, watches } = setup();
+    const { say, click, watches, sent } = setup();
     await say(`/watch ${okRisk.authority}`);
     const card = await say(`/watch ${dangerRisk.authority} Second Wallet`);
-    const compact = await say("/status");
+    expect((await say("/status")).text).toContain("<b>DANGER</b>");
+    const compact = sent.at(-2)!;
     expect(compact.text.split("\n").filter(Boolean)).toEqual([
       "<b>Ember</b> · Wallet status",
       "<code>Cnu7…WX8o</code> · 🟢 <b>OK</b>",
@@ -166,9 +202,9 @@ describe("ember Telegram bot", () => {
     ]);
     expect((await say("/list")).text).toContain("<code>Cnu7…WX8o</code>");
     expect((await say("/status Cnu7…WX8o")).text).toContain("<b>ANT</b> short <code>1.74</code>");
-    expect((await say("/funding second wallet")).text).toContain("<code>$18.50</code> paid");
+    expect((await click(button(card, "Funding"), card)).text).toContain("<code>$18.50</code> paid");
     expect((await say("/liqs Second Wallet")).text).toContain("No liquidation history");
-    expect((await say("/help")).text).toContain("/whatif SOL -10");
+    expect((await say("/help")).text).toContain("/whatif &lt;SYMBOL&gt; &lt;±pct&gt;");
     expect((await click(button(card, "Unwatch"), card, 43)).text).toContain("watch is no longer active");
     expect(await watches.listByChat(42)).toHaveLength(2);
     expect((await say("/unwatch SECOND WALLET")).text).toContain("Stopped watching Second Wallet");
@@ -196,7 +232,7 @@ describe("ember Telegram bot", () => {
     const { say, click, watches, demo, qa } = setup();
     const start = vi.spyOn(demo, "start");
     const welcome = await say("/start");
-    const card = await click(button(welcome, "Demo"));
+    const card = await click(button(welcome, "Try the demo"));
     expect(card.text).toContain("SOL");
     expect(card.text).toContain("Demo running · alerts over ~3 min");
     await say("/demo");
@@ -204,6 +240,137 @@ describe("ember Telegram bot", () => {
     expect(await watches.listByChat(42)).toMatchObject([{ authority: "demo:42", label: "Demo", demo: true }]);
     expect((await say("Am I safe?")).text).toContain("Status &lt;unsafe&gt; &amp; ready");
     expect(qa.answer).toHaveBeenCalledWith({ chatId: 42 }, "Am I safe?");
+  });
+
+  it("shows wallet risk on the home dashboard and manages watched wallets from the list", async () => {
+    const { say, click, watches } = setup();
+    await watches.add({ chatId: 42, authority: okRisk.authority, label: "Main <1>", demo: false, createdAt: 1 });
+    await watches.add({ chatId: 42, authority: dangerRisk.authority, label: "Hedge", demo: false, createdAt: 2 });
+    const home = await say("/start");
+    expect(home.text).toContain("🟢 Main &lt;1&gt; · <code>Cnu7…WX8o</code> · <code>80.0% · 20.0σ</code>");
+    expect(home.text).toContain("🟠 Hedge · <code>9Nos…GQHN</code> · <code>8.2% · 1.9σ</code>");
+    expect((await say("/home")).text).toBe(home.text);
+    expect(home.reply_markup?.inline_keyboard.flat().map(({ text }) => text)).toEqual(["Positions", "Radar", "Settings"]);
+    expect((await click(button(home, "Positions"), home)).text).toContain("<b>Ember</b> · Hedge");
+    expect((await click(button(home, "Settings"), home)).text).toContain("<b>AI answers</b>");
+
+    const list = await say("/wallets");
+    expect(list.text).toContain("🟠 Hedge · <code>9Nos…GQHN</code>");
+    expect((await say("/list")).text).toBe(list.text);
+    expect(list.reply_markup?.inline_keyboard.map((row) => row.map(({ text }) => text))).toEqual([
+      ["View", "Remove"], ["View", "Remove"],
+    ]);
+    const view = await click(button(list, "View", 1), list);
+    expect(view).toMatchObject({ method: "editMessageText", messageId: list.messageId, text: expect.stringContaining("Hedge") });
+    const after = await click(button(list, "Remove", 1), list);
+    expect(after).toMatchObject({ method: "editMessageText", messageId: list.messageId, text: expect.stringContaining("Main &lt;1&gt;") });
+    expect(after.text).not.toContain("Hedge");
+    expect(await watches.listByChat(42)).toMatchObject([{ authority: okRisk.authority }]);
+    expect((await say("/positions Main <1>")).text).toBe((await say("/status Main <1>")).text);
+  });
+
+  it("uses wallet funding without an argument and shows market funding when given a symbol", async () => {
+    const market: MarketFunding = {
+      symbol: "SOL", ratePctHourly: 0.0013, avg24hPctHourly: 0.0011, aprPct: 11.5, markPrice: 180, at: 1,
+    };
+    const funding = vi.fn(async (symbol: string) =>
+      symbol === "SOL" ? market : symbol === "BTC" ? { ...market, symbol, ratePctHourly: -0.0013, aprPct: -11.5 } : null,
+    );
+    const { say, risk, watches } = setup(undefined, undefined, undefined, { markets: { funding, fundingBoard: async () => [] } });
+    await watches.add({ chatId: 42, authority: okRisk.authority, demo: false, createdAt: 1 });
+    const walletFunding = vi.spyOn(risk, "getFunding");
+    expect((await say("/funding")).text).toContain("Net 24h · <code>$0.04</code> received");
+    expect(walletFunding).toHaveBeenCalledExactlyOnceWith(okRisk.authority);
+    expect(funding).not.toHaveBeenCalled();
+    const sol = await say("/funding sol");
+    expect(sol.text).toContain("SOL funding");
+    expect(sol.text).toContain("<code>+0.0013%/h</code> · <code>+11.5% APR</code>");
+    expect(sol.text).toContain("24h average <code>+0.0011%/h</code>");
+    expect(sol.text).toContain("Longs pay shorts");
+    expect(funding).toHaveBeenLastCalledWith("SOL");
+    expect((await say("/funding BTC")).text).toContain("Shorts pay longs");
+    expect((await say("/funding INVALID")).text).toContain("Unknown market. Use /rates.");
+    expect((await setup().say("/funding SOL")).text).toContain("Market rates unavailable.");
+  });
+
+  it("sorts the two ends of the rates board by APR", async () => {
+    const input = [5, 31, -63, -20, 15, 40, -52, 62, -36, 51, -41, -4];
+    const markets = input.map((aprPct, index) => ({
+      symbol: `M${index}`, aprPct, ratePctHourly: (index + 1) / 1_000, avg24hPctHourly: 0, markPrice: 100, at: 1,
+    }));
+    const { say } = setup(undefined, undefined, undefined, {
+      markets: { funding: async () => null, fundingBoard: async () => markets },
+    });
+    const board = (await say("/rates")).text;
+    expect(board).toContain("Hourly rates · Positive means longs pay shorts");
+    expect(board.split("\n").filter((line) => line.startsWith("<code>")).map((line) => line.match(/<code>(M\d+)/u)?.[1]))
+      .toEqual(["M7", "M9", "M5", "M1", "M4", "M2", "M6", "M10", "M8", "M3"]);
+    expect(markets.map(({ aprPct }) => aprPct)).toEqual(input);
+  });
+
+  it("applies all mute durations and displays the mute footer on photo and text cards", async () => {
+    const now = Date.parse("2026-12-07T13:00Z");
+    const clock = vi.spyOn(Date, "now").mockReturnValue(now);
+    const settings = memorySettings();
+    const riskCard = vi.fn<NonNullable<BotDeps["cards"]>["riskCard"]>().mockResolvedValue(new Uint8Array([137, 80, 78, 71]));
+    try {
+      const { say, click } = setup(undefined, undefined, { riskCard }, { settings });
+      const mute = await say("/mute");
+      expect(mute.text).toContain("Alerts on");
+      for (const hours of [8, 24, 1]) {
+        const muted = await click(button(mute, `${hours}h`), mute);
+        expect(muted).toMatchObject({ method: "editMessageText", messageId: mute.messageId });
+        expect(settings.update).toHaveBeenLastCalledWith(42, { mutedUntil: now + hours * 3_600_000 });
+      }
+      const photo = await say(`/positions ${dangerRisk.authority}`);
+      expect(photo).toMatchObject({ method: "sendPhoto", text: expect.stringContaining("Alerts muted until 14:00 UTC") });
+      const text = await setup(undefined, undefined, undefined, { settings }).say(`/positions ${dangerRisk.authority}`);
+      expect(text.text).toContain("Alerts muted until 14:00 UTC");
+
+      const panel = await say("/settings");
+      const unmuted = await click(button(panel, "Unmute"), panel);
+      expect(unmuted).toMatchObject({ method: "editMessageText", messageId: panel.messageId, text: expect.stringContaining("Alerts on") });
+      expect(settings.update).toHaveBeenLastCalledWith(42, { mutedUntil: 0 });
+      expect((await say(`/positions ${dangerRisk.authority}`)).text).not.toContain("Alerts muted");
+      expect((await setup().say("/mute")).text).toContain("Alert controls unavailable");
+    } finally {
+      clock.mockRestore();
+    }
+  });
+
+  it("updates digest hours in place and sends a sample without changing preferences", async () => {
+    const settings = memorySettings({ ...DEFAULT_CHAT_SETTINGS, lastDigestDate: "2026-12-06" });
+    const preview = vi.fn(async (chatId: number): Promise<Digest> => ({
+      chatId, at: Date.parse("2026-12-07T02:00Z"),
+      wallets: [{ authority: dangerRisk.authority, label: "Desk <1>", risk: dangerRisk }],
+      failed: [{ authority: okRisk.authority, label: "Offline" }],
+    }));
+    const { say, click, digestSink, latest } = setup(undefined, undefined, undefined, { settings, digest: { preview } });
+    const panel = await say("/settings");
+    expect(panel.text).toContain("01:00 UTC (08:00 WIB)");
+    expect(panel.text).toContain("BYOK unavailable");
+    expect(panel.reply_markup?.inline_keyboard[1]?.map(({ text }) => text)).toEqual(["Off", "00", "01", "06", "12", "18"]);
+    for (const [label, utc, wib] of [
+      ["Off", null, ""], ["00", 0, "07"], ["01", 1, "08"], ["06", 6, "13"], ["12", 12, "19"], ["18", 18, "01"],
+    ] as const) {
+      const updated = await click(button(panel, label), panel);
+      expect(updated).toMatchObject({ method: "editMessageText", messageId: panel.messageId });
+      expect(updated.text).toContain(utc === null ? "<b>Daily digest</b>\nOff" : `${label}:00 UTC (${wib}:00 WIB)`);
+      expect(settings.update).toHaveBeenLastCalledWith(42, { digestHourUtc: utc });
+    }
+    const sample = await click(button(panel, "Send sample now"), panel);
+    expect(sample).toMatchObject({ method: "sendMessage", text: expect.stringContaining("Daily digest · 2026-12-07") });
+    expect(preview).toHaveBeenCalledExactlyOnceWith(42);
+    expect(sample.text).toContain("🟠 <b>DANGER</b> · Desk &lt;1&gt;");
+    expect(sample.text).toContain("SOL long · liq <code>8.2% · 1.9σ</code>");
+    expect(sample.text).toContain("Equity <code>$192.60</code> · Funding 24h <code>$2.25</code> paid");
+    expect(sample.text).toContain("Offline · <code>Cnu7…WX8o</code> · risk unavailable");
+    expect(button(sample, "Positions")).toBeTruthy();
+    expect(settings.update).toHaveBeenCalledTimes(6);
+    expect(await settings.get(42)).toEqual({ mutedUntil: 0, digestHourUtc: 18, lastDigestDate: "2026-12-06" });
+    await digestSink.sendDigest({ chatId: 42, at: Date.parse("2026-12-07T02:00Z"), wallets: [], failed: [] });
+    expect(latest().text).toContain("No live wallets watched.");
+    expect(button(latest(), "Positions")).toBeTruthy();
   });
 
   it("renders Liquidation Radar and watches the wallet shown on the original card after a refresh", async () => {
@@ -262,13 +429,20 @@ describe("ember Telegram bot", () => {
     expect(photo.text).toContain("SOL liq distance <code>8.2% · 1.9σ</code>");
     expect(photo.text).toContain("Buffer <code>$147.60</code>");
     expect(photo.reply_markup?.inline_keyboard.map((row) => row.map(({ text }) => text))).toEqual([
-      ["· Overview ·", "Funding", "What-if"], ["Refresh", "Radar"],
+      ["· Overview ·", "Funding", "What-if"], ["Refresh", "Radar", "History"],
     ]);
     expect(riskCard).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({
       demo: false, risk: dangerRisk, history: { SOL: expect.arrayContaining([expect.objectContaining({ price: 180 })]) },
     }));
     expect(history).toHaveBeenCalledExactlyOnceWith(dangerRisk.authority, "SOL");
 
+    const liqs = vi.spyOn(risk, "getLiquidations").mockResolvedValue([{
+      timestamp: Date.parse("2026-12-06T09:00Z"), symbol: "SOL", kind: "market_order", role: "liquidatee", signature: "long-signature",
+    }]);
+    const historyTab = await click(button(photo, "History"), photo);
+    expect(historyTab.text).toContain("<b>Liquidations</b>\n2026-12-06 UTC · <b>SOL</b>");
+    expect(liqs).toHaveBeenCalledExactlyOnceWith(dangerRisk.authority);
+    expect((await click(button(historyTab, "Back"), historyTab)).text).toBe(photo.text);
     const funding = await click(button(photo, "Funding"), photo);
     expect(funding.text).toContain("<b>Funding</b>");
     expect(button(funding, "· Funding ·")).toBeTruthy();
@@ -444,13 +618,15 @@ describe("BYOK Telegram commands", () => {
       fetch.mockResolvedValueOnce(new Response(null, { status: 401 }));
       expect((await say("/setllm openai other-model wrong-test-key")).text).toContain("rejected");
       expect(await readFile(store.filePath, "utf8")).toBe(json);
+      expect((await say("/settings")).text).toContain("BYOK key set");
       expect((await say("/llm")).text).toContain("Provider · custom\nModel · <code>my-model</code>\nAPI key · <code>••••1234</code>");
       expect((await say("/llm", 43)).text).toContain("No LLM is configured");
       expect((await say("/unsetllm")).text).toContain("removed");
       expect(await store.get("42")).toBeUndefined();
       expect(qa.answer).not.toHaveBeenCalled();
-      const help = (await say("/help")).text;
-      for (const command of ["/setllm", "/llm", "/unsetllm"]) expect(help).toContain(command);
+      const prefs = await say("/settings");
+      expect(prefs.text).toContain("BYOK key not set");
+      expect(prefs.text).toContain("/setllm &lt;preset&gt; &lt;model&gt; &lt;apiKey&gt;");
     } finally {
       await rm(dir, { recursive: true, force: true });
     }

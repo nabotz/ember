@@ -32,6 +32,19 @@ describe("Telegram formatters", () => {
     expect(formatRiskCard(dangerRisk, undefined, { SOL: path.slice(0, 1) })).toContain("<code>▄</code>");
   });
 
+  it("flags a missing stop-loss only when Phoenix explicitly reports false", () => {
+    const [closest, second] = dangerRisk.positions;
+    const account = {
+      ...dangerRisk,
+      positions: [{ ...closest!, hasStopLoss: false }, { ...second!, hasStopLoss: true }, { ...second!, symbol: "BTC" }],
+    };
+    const card = formatRiskCard(account);
+    expect(card).toContain("<b>SOL</b> long <code>10</code> · no stop-loss");
+    expect(card.match(/no stop-loss/gu)).toHaveLength(1);
+    expect(formatRiskCaption(account)).toContain("no stop-loss");
+    expect(formatRiskCaption(dangerRisk)).not.toContain("no stop-loss");
+  });
+
   it("shows negative distances and uses the sigma scale when percent distance is unavailable", () => {
     const position = { ...criticalRisk.positions[0]!, distancePct: -0.023, distanceSigma: -0.6 };
     const card = formatRiskCard({ ...criticalRisk, positions: [position, { ...position, distancePct: null, distanceSigma: 2 }] });

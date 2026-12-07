@@ -8,11 +8,16 @@ import { escapeHtml, formatPanel } from "./format.js";
 
 const privateOnly = "Use this command in a private chat with Ember.";
 const unavailable = "LLM setup is unavailable on this bot.";
+export const llmUsage = "<code>/setllm &lt;preset&gt; &lt;model&gt; &lt;apiKey&gt;</code>";
 const usage = [
-  "Use <code>/setllm &lt;preset&gt; &lt;model&gt; &lt;apiKey&gt;</code>",
+  `Use ${llmUsage}`,
   "Presets · OpenAI, OpenRouter, DeepSeek, Anthropic",
   "Custom · <code>/setllm custom &lt;HTTPS base URL&gt; &lt;model&gt; &lt;apiKey&gt;</code>",
 ];
+
+export function getChatLlmConfig(chatId: number, deps?: LlmSettingsDeps) {
+  return deps?.store.get(String(chatId));
+}
 
 function reply(ctx: Context, ...lines: string[]) {
   return ctx.reply(formatPanel("LLM settings", lines), { parse_mode: "HTML" });
@@ -61,7 +66,7 @@ export function registerLlmCommands(bot: Bot, deps?: LlmSettingsDeps): void {
   bot.command("llm", async (ctx) => {
     if (ctx.chat.type !== "private") return void await reply(ctx, privateOnly);
     if (!deps) return void await reply(ctx, unavailable);
-    const config = await deps.store.get(String(ctx.chat.id));
+    const config = await getChatLlmConfig(ctx.chat.id, deps);
     if (!config) return void await reply(ctx, "No LLM is configured. Use /setllm to add your own API key.");
 
     let suffix: string;

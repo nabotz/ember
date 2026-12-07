@@ -111,7 +111,7 @@ export async function answerKeyword(ctx: ToolContext, text: string): Promise<str
       if (!wallets.length) return "You're not watching any wallets yet. Use /watch <address> or try /demo.";
       return ["Watched wallets", ...wallets.slice(0, 10).map(({ label, authority }) =>
         `• ${label ? `${label.slice(0, 32)} · ` : ""}${shortAuthority(authority)}`),
-        ...(wallets.length > 10 ? ["Use /list to see all your watches."] : [])].join("\n");
+        ...(wallets.length > 10 ? ["Use /wallets to see all your watches."] : [])].join("\n");
     }
     case "help":
       return [
