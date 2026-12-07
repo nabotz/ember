@@ -101,8 +101,12 @@ export class FakeRiskService implements RiskService {
     private readonly history: LiquidationEvent[] = [],
   ) {}
 
+  private sample(authority: string): AccountRisk | undefined {
+    return authority.startsWith("demo:") ? dangerRisk : this.accounts.find((risk) => risk.authority === authority);
+  }
+
   async getRisk(authority: string): Promise<AccountRisk> {
-    const sample = authority.startsWith("demo:") ? dangerRisk : this.accounts.find((risk) => risk.authority === authority);
+    const sample = this.sample(authority);
     if (!sample) throw new Error("Unknown fake wallet");
     return structuredClone({ ...sample, authority });
   }
@@ -125,7 +129,7 @@ export class FakeRiskService implements RiskService {
   }
 
   async getPriceHistory(authority: string, symbol: string): Promise<PricePoint[]> {
-    const position = (await this.getRisk(authority)).positions.find((p) => p.symbol === symbol);
+    const position = this.sample(authority)?.positions.find((p) => p.symbol === symbol);
     if (!position) return [];
     // A gentle 24-point drift ending at the current mark.
     return Array.from({ length: 24 }, (_, k) => ({ t: 1_000_000 + k * 3_600_000, price: position.markPrice * (1 + (23 - k) * 0.004) }));
