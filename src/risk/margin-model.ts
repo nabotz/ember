@@ -8,6 +8,11 @@
 // position fixed, the cross-margin liquidation price of position j solves
 //   EC + s_j*q_j*(P - m_j) = MM - MM_j + MM_j*P/m_j
 // which reproduces Phoenix's own liquidationPrice (see margin-model.test.ts).
+//
+// Scope: perp mark moves only. Spot collateral (SOL, cbBTC) is held at its
+// current value, resting orders are ignored, and the cancel-margin factor is
+// the subaccount's blended one. Good for "what if SOL drops 10%" on a USDC
+// account; an approximation otherwise.
 import type { AccountSnapshot, Position, PriceShock, RiskTier, Subaccount } from "../core/types.js";
 
 const BACKSTOP_OF_INITIAL = 0.2;
@@ -19,7 +24,10 @@ const sign = (p: Position) => (p.side === "long" ? 1 : -1);
 export function tierFor(sub: Pick<Subaccount, "effectiveCollateralUsd" | "initialMarginUsd" | "cancelMarginUsd" | "maintenanceMarginUsd" | "positions">): RiskTier {
   const ec = sub.effectiveCollateralUsd;
   const im = sub.initialMarginUsd;
-  if (sub.positions.length === 0 || im <= 0) return "safe";
+  if (sub.positions.length === 0) return "safe";
+  // Underwater with open risk is the worst tier, even if margins collapsed to 0.
+  if (ec <= 0) return "highRisk";
+  if (im <= 0) return "safe";
   if (ec < im * HIGH_RISK_OF_INITIAL) return "highRisk";
   if (ec < im * BACKSTOP_OF_INITIAL) return "backstopLiquidatable";
   if (ec < sub.maintenanceMarginUsd) return "liquidatable";
@@ -59,6 +67,9 @@ function shockPosition(pos: Position, newMark: number): { pos: Position; dPnl: n
  * Unshocked subaccounts are returned unchanged (Phoenix values kept).
  */
 export function applyShocks(snapshot: AccountSnapshot, shocks: PriceShock[]): AccountSnapshot {
+  for (const s of shocks) {
+    if (!Number.isFinite(s.pct) || s.pct <= -1) throw new RangeError(`price shock for ${s.symbol} must be above -100%`);
+  }
   const bySymbol = new Map(shocks.map((s) => [s.symbol.toUpperCase(), s.pct]));
   const subaccounts = snapshot.subaccounts.map((sub) => {
     if (!sub.positions.some((p) => bySymbol.has(p.symbol.toUpperCase()))) return sub;
@@ -80,13 +91,14 @@ export function applyShocks(snapshot: AccountSnapshot, shocks: PriceShock[]): Ac
       ...sub,
       positions,
       effectiveCollateralUsd: sub.effectiveCollateralUsd + dEc,
+      portfolioValueUsd: sub.portfolioValueUsd + dEc,
       unrealizedPnlUsd: sub.unrealizedPnlUsd + dEc,
       initialMarginUsd,
       cancelMarginUsd: initialMarginUsd * cancelRatio,
       maintenanceMarginUsd: sub.maintenanceMarginUsd + dMm,
     };
     next.riskTier = tierFor(next);
-    next.riskState = next.effectiveCollateralUsd < 0 ? "underwater" : next.riskTier === "safe" ? "healthy" : "unhealthy";
+    next.riskState = next.effectiveCollateralUsd <= 0 ? "underwater" : next.riskTier === "safe" ? "healthy" : "unhealthy";
     next.positions = positions.map((p) => ({ ...p, liquidationPrice: estimateLiquidationPrice(next, p) }));
     return next;
   });

@@ -50,3 +50,21 @@ describe("margin model", () => {
     expect(after.positions[0]!.liquidationPrice).toBeCloseTo(ant.liquidationPrice!, 1);
   });
 });
+
+describe("review regressions", () => {
+  it("an underwater account with open risk is highRisk, never safe (review #2)", () => {
+    expect(
+      tierFor({ effectiveCollateralUsd: -90, initialMarginUsd: 0, cancelMarginUsd: 0, maintenanceMarginUsd: 0, positions: [ant] }),
+    ).toBe("highRisk");
+  });
+
+  it("rejects shocks of -100% or worse (review #2)", () => {
+    expect(() => applyShocks(snapshot, [{ symbol: "ANT", pct: -1 }])).toThrow(RangeError);
+    expect(() => applyShocks(snapshot, [{ symbol: "ANT", pct: Number.NaN }])).toThrow(RangeError);
+  });
+
+  it("moves portfolio value with the shock", () => {
+    const after = applyShocks(snapshot, [{ symbol: "ANT", pct: 0.1 }]).subaccounts[0]!;
+    expect(after.portfolioValueUsd - sub.portfolioValueUsd).toBeCloseTo(after.effectiveCollateralUsd - sub.effectiveCollateralUsd, 9);
+  });
+});

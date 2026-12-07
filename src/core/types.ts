@@ -38,6 +38,9 @@ export interface Position {
 export interface Subaccount {
   index: number;
   collateralUsd: number;
+  /** Mark-to-market value incl. spot collateral at full value (what the account is worth). */
+  portfolioValueUsd: number;
+  /** Margin value: spot collateral at its haircut, uPnL credit applied (what risk is measured on). */
   effectiveCollateralUsd: number;
   initialMarginUsd: number;
   cancelMarginUsd: number;
@@ -107,7 +110,7 @@ export interface PositionRisk {
   notionalUsd: number;
   unrealizedPnlUsd: number;
   liquidationPrice: number | null;
-  /** Adverse move to liquidation as a fraction of mark (0.08 = 8%). null without a liq price. */
+  /** Adverse move to liquidation as a fraction of mark (0.08 = 8%). Negative = already past it. null without a liq price. */
   distancePct: number | null;
   /** Same distance in units of 24h realized volatility (sigma). null when vol is unknown. */
   distanceSigma: number | null;
@@ -121,9 +124,9 @@ export interface FundingSummary {
   last24hUsd: number;
   last7dUsd: number;
   byMarket: { symbol: string; last24hUsd: number; last7dUsd: number }[];
-  /** Latest hourly payments extrapolated over 24h. */
+  /** Current positions at each market's latest hourly rate, over 24h. */
   projectedDailyUsd: number;
-  /** Days until projected funding alone eats the margin buffer. null when receiving funding or no positions. */
+  /** Days until projected funding alone eats the first subaccount's margin buffer. null when no subaccount pays net funding. */
   daysToEatBuffer: number | null;
 }
 
@@ -135,6 +138,7 @@ export interface AccountRisk {
   riskTier: RiskTier;
   /** Worst alert level across positions and tier. */
   level: AlertLevel;
+  /** Sum of subaccount portfolio values. */
   equityUsd: number;
   maintenanceMarginUsd: number;
   /** effective collateral - maintenance margin, summed over subaccounts. */

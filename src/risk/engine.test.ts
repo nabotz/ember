@@ -13,6 +13,7 @@ import {
 import { assessRisk, distanceLevel } from "./engine.js";
 import { applyShocks } from "./margin-model.js";
 import { realizedVol24h } from "./volatility.js";
+import { summarizeFunding } from "./funding.js";
 import type { FundingPayment } from "../core/types.js";
 
 const funding = normalizeFunding(fundingHourly.events);
@@ -72,33 +73,83 @@ describe("assessRisk on the live wallet", () => {
   });
 });
 
+describe("past-liquidation readings (review #15)", () => {
+  it("keeps the distance signed once mark is beyond liquidation", () => {
+    const ant = assessRisk({ snapshot, vols: { ANT: vol }, funding, now }).positions[0]!;
+    const shocked = applyShocks(snapshot, [{ symbol: "ANT", pct: ant.liquidationPrice! / ant.markPrice - 1 + 0.02 }]);
+    const after = assessRisk({ snapshot: shocked, vols: { ANT: vol }, funding, now }).positions[0]!;
+    expect(after.distancePct!).toBeLessThan(0);
+    expect(after.level).toBe("critical");
+  });
+});
+
 describe("funding summary", () => {
   const h = 3_600_000;
-  const pay = (hoursAgo: number, amountUsd: number, symbol = "SOL"): FundingPayment => ({
-    timestamp: 100 * h - hoursAgo * h,
+  const now = 100 * h;
+  const pay = (hoursAgo: number, amountUsd: number, symbol = "SOL", ratePctHourly = 0.01): FundingPayment => ({
+    timestamp: now - hoursAgo * h,
     symbol,
     amountUsd,
-    ratePctHourly: 0.001,
+    ratePctHourly,
     side: "long",
     size: 1,
   });
 
-  it("splits 24h/7d, projects the latest hour, and estimates buffer burn", () => {
-    const risk = assessRisk({
-      snapshot: { ...snapshot, subaccounts: [] },
-      vols: {},
-      funding: [pay(1, -0.5), pay(2, -0.4), pay(30, -1), pay(200, -99)],
-      now: 100 * h,
-    });
-    expect(risk.funding.last24hUsd).toBeCloseTo(-0.9);
-    expect(risk.funding.last7dUsd).toBeCloseTo(-1.9);
-    // SOL is not an open position in this empty snapshot: no projection.
-    expect(risk.funding.projectedDailyUsd).toBe(0);
+  it("splits realized funding into 24h and 7d windows", () => {
+    const f = summarizeFunding([pay(1, -0.5), pay(2, -0.4), pay(30, -1), pay(200, -99), pay(-1, -5)], now, []);
+    expect(f.last24hUsd).toBeCloseTo(-0.9);
+    expect(f.last7dUsd).toBeCloseTo(-1.9);
+    expect(f.projectedDailyUsd).toBe(0); // nothing open
   });
 
-  it("projects only open markets", () => {
-    const risk = assessRisk({ snapshot, vols: {}, funding: [pay(1, -0.5, "ANT")], now: 100 * h });
-    expect(risk.funding.projectedDailyUsd).toBeCloseTo(-12);
-    expect(risk.funding.daysToEatBuffer!).toBeCloseTo(risk.bufferUsd / 12);
+  it("projects the current side, not the historical one (review #8)", () => {
+    // History: a long that paid. Now: an equal short at the same positive rate receives.
+    const f = summarizeFunding([pay(1, -2)], now, [
+      { bufferUsd: 100, positions: [{ symbol: "SOL", side: "short", notionalUsd: 1000 }] },
+    ]);
+    expect(f.projectedDailyUsd).toBeCloseTo(1000 * 0.0001 * 24); // +$2.40/day
+    expect(f.daysToEatBuffer).toBeNull();
+  });
+
+  it("uses every open market's latest rate, even if settled a second apart (review #8)", () => {
+    const f = summarizeFunding([pay(1, -1, "SOL", 0.01), { ...pay(1, 1, "ANT", 0.01), timestamp: now - h + 1000 }], now, [
+      {
+        bufferUsd: 100,
+        positions: [
+          { symbol: "SOL", side: "long", notionalUsd: 1000 },
+          { symbol: "ANT", side: "short", notionalUsd: 500 },
+        ],
+      },
+    ]);
+    expect(f.projectedDailyUsd).toBeCloseTo((-1000 + 500) * 0.0001 * 24);
+  });
+
+  it("takes runway from the first subaccount to run out, not the pooled buffer (review #9)", () => {
+    const f = summarizeFunding([pay(1, -1, "SOL", 0.1)], now, [
+      { bufferUsd: 10, positions: [{ symbol: "SOL", side: "long", notionalUsd: 1000 }] }, // pays $24/day
+      { bufferUsd: 100, positions: [{ symbol: "XYZ", side: "long", notionalUsd: 1000 }] }, // no rate known
+    ]);
+    expect(f.projectedDailyUsd).toBeCloseTo(-24);
+    expect(f.daysToEatBuffer!).toBeCloseTo(10 / 24);
+  });
+
+  it("does not project markets whose rate is stale or unknown", () => {
+    const f = summarizeFunding([pay(5, -1)], now, [
+      { bufferUsd: 10, positions: [{ symbol: "SOL", side: "long", notionalUsd: 1000 }] },
+    ]);
+    expect(f.projectedDailyUsd).toBe(0);
+  });
+
+  it("revalues the projection at the current notional (review #19)", async () => {
+    const { createReplay } = await import("../data/replay-source.js");
+    const { createRiskService } = await import("./service.js");
+    let t = 1_000_000_000_000;
+    const { source, demo } = createReplay({ clock: () => t });
+    const risk = createRiskService(source);
+    const a = demo.start(1);
+    const start = (await risk.getFunding(a)).projectedDailyUsd;
+    t += 115_000; // SOL down ~23.5%
+    const trough = (await risk.getFunding(a)).projectedDailyUsd;
+    expect(trough).not.toBeCloseTo(start, 3);
   });
 });

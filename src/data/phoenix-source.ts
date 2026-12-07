@@ -51,7 +51,8 @@ export function createLiveSource(opts: LiveSourceOptions = {}): DataSource {
   const lots = new TtlCache<LotDecimals>(60 * MIN);
   const candles = new TtlCache<Candle[]>(15 * MIN);
   const funding = new TtlCache<FundingPayment[]>(5 * MIN);
-  const liquidations = new TtlCache<LiquidationEvent[]>(5 * MIN);
+  // Short TTL: liquidation history drives the "you got liquidated" alert.
+  const liquidations = new TtlCache<LiquidationEvent[]>(30_000);
 
   const lotDecimals = () =>
     lots.get("markets", async () =>
@@ -74,7 +75,8 @@ export function createLiveSource(opts: LiveSourceOptions = {}): DataSource {
       return funding.get(authority, async () => {
         const out: FundingPayment[] = [];
         let cursor: string | null = null;
-        for (let page = 0; page < 6; page++) {
+        // Paginate back to the cutoff; 20 pages x 500 covers 7d of ~60 markets.
+        for (let page = 0; page < 20; page++) {
           const q: string = cursor ? `&cursor=${encodeURIComponent(cursor)}` : "";
           const res: { events: RawFundingEvent[]; nextCursor?: string | null; hasMore?: boolean } = await getJson(
             `/v1/users/${authority}/funding-hourly?limit=500${q}`,

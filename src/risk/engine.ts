@@ -8,7 +8,7 @@ import {
   type PositionRisk,
   type RiskTier,
 } from "../core/types.js";
-import { summarizeFunding } from "./funding.js";
+import { summarizeFunding, type FundingExposure } from "./funding.js";
 
 /**
  * Distance-to-liquidation ladders. Sigma (24h realized vol) is preferred
@@ -68,19 +68,24 @@ export function assessRisk({ snapshot, vols, funding, now }: RiskInput): Account
   let equityUsd = 0;
   let maintenanceMarginUsd = 0;
   let bufferUsd = 0;
+  const exposures: FundingExposure[] = [];
 
   for (const sub of snapshot.subaccounts) {
     riskTier = worseTier(riskTier, sub.riskTier);
-    equityUsd += sub.effectiveCollateralUsd;
+    equityUsd += sub.portfolioValueUsd;
     maintenanceMarginUsd += sub.maintenanceMarginUsd;
-    if (sub.positions.length > 0) bufferUsd += sub.effectiveCollateralUsd - sub.maintenanceMarginUsd;
+    const subBuffer = sub.effectiveCollateralUsd - sub.maintenanceMarginUsd;
+    if (sub.positions.length > 0) {
+      bufferUsd += subBuffer;
+      exposures.push({ bufferUsd: subBuffer, positions: sub.positions });
+    }
 
     for (const p of sub.positions) {
       const liq = p.liquidationPrice;
       let distancePct: number | null = null;
       if (liq !== null && p.markPrice > 0) {
-        const raw = p.side === "long" ? (p.markPrice - liq) / p.markPrice : (liq - p.markPrice) / p.markPrice;
-        distancePct = Math.max(0, raw);
+        // Signed: negative means mark is already past the liquidation price.
+        distancePct = p.side === "long" ? (p.markPrice - liq) / p.markPrice : (liq - p.markPrice) / p.markPrice;
       }
       const vol24h = vols[p.symbol] ?? null;
       const distanceSigma = distancePct !== null && vol24h ? distancePct / vol24h : null;
@@ -102,14 +107,12 @@ export function assessRisk({ snapshot, vols, funding, now }: RiskInput): Account
     }
   }
 
+  // Severity first, then raw distance: one unit across all positions.
   positions.sort(
-    (a, b) =>
-      levelRank(b.level) - levelRank(a.level) ||
-      (a.distanceSigma ?? a.distancePct ?? Infinity) - (b.distanceSigma ?? b.distancePct ?? Infinity),
+    (a, b) => levelRank(b.level) - levelRank(a.level) || (a.distancePct ?? Infinity) - (b.distancePct ?? Infinity),
   );
 
   const level = positions.reduce<AlertLevel>((acc, p) => worseLevel(acc, p.level), TIER_LEVEL[riskTier]);
-  const openSymbols = [...new Set(positions.map((p) => p.symbol))];
 
   return {
     authority: snapshot.authority,
@@ -120,6 +123,6 @@ export function assessRisk({ snapshot, vols, funding, now }: RiskInput): Account
     maintenanceMarginUsd,
     bufferUsd,
     positions,
-    funding: summarizeFunding(funding, now, bufferUsd, openSymbols),
+    funding: summarizeFunding(funding, now, exposures),
   };
 }

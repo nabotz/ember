@@ -32,6 +32,7 @@ export interface RawSubaccount {
   collateral: string;
   margin?: {
     effectiveCollateral: Amount;
+    portfolioValue: Amount;
     unrealizedPnl: Amount;
     unsettledFundingOwed: Amount;
     maintenanceMargin: Amount;
@@ -41,7 +42,8 @@ export interface RawSubaccount {
     riskTier: RiskTier;
     positions: Record<string, RawPositionMargin>;
   };
-  positions?: { symbol: string; basePositionLots: string; entryPriceUsd: string }[];
+  marginError?: string;
+  positions?: { symbol: string; basePositionLots: string; entryPriceUsd: string; virtualQuotePositionLots: string }[];
 }
 
 export interface RawTraderState {
@@ -57,6 +59,15 @@ export function lotDecimalsFromMarkets(markets: { symbol: string; baseLotsDecima
   return Object.fromEntries(markets.map((m) => [m.symbol, m.baseLotsDecimals]));
 }
 
+/** Phoenix couldn't compute margin for a subaccount with open positions. */
+export class MarginUnavailableError extends Error {
+  constructor(authority: string, subaccount: number, code?: string) {
+    super(`margin unavailable for ${authority} subaccount ${subaccount}${code ? ` (${code})` : ""}`);
+  }
+}
+
+const QUOTE_LOT_USD = 1e-6; // quote lots are USDC atoms
+
 export function normalizeTraderState(
   raw: RawTraderState,
   lotDecimals: LotDecimals,
@@ -65,15 +76,18 @@ export function normalizeTraderState(
   const subaccounts: Subaccount[] = [];
   for (const s of raw.snapshot.subaccounts) {
     const m = s.margin;
+    const open = (s.positions ?? []).filter((p) => Number(p.basePositionLots) !== 0);
+    // Never fabricate a calm reading: without margin we can't price risk.
+    if (open.length > 0 && !m) throw new MarginUnavailableError(raw.authority, s.subaccountIndex, s.marginError);
     const positions: Position[] = [];
-    for (const p of s.positions ?? []) {
+    for (const p of open) {
       const lots = Number(p.basePositionLots);
-      if (!lots) continue;
       const decimals = lotDecimals[p.symbol];
       if (decimals === undefined) throw new Error(`unknown market ${p.symbol}`);
       const size = Math.abs(lots) / 10 ** decimals;
       const pm = m?.positions[p.symbol];
-      const notionalUsd = Math.abs(num(pm?.positionValue));
+      const signedValue = num(pm?.positionValue);
+      const notionalUsd = Math.abs(signedValue);
       const markPrice = size > 0 ? notionalUsd / size : 0;
       const entryPrice = num(p.entryPriceUsd);
       const side = lots > 0 ? "long" : "short";
@@ -85,17 +99,20 @@ export function normalizeTraderState(
         entryPrice,
         markPrice,
         notionalUsd,
-        unrealizedPnlUsd: (side === "long" ? 1 : -1) * size * (markPrice - entryPrice),
+        // Exact quote basis, not the rounded display entry.
+        unrealizedPnlUsd: signedValue + Number(p.virtualQuotePositionLots) * QUOTE_LOT_USD,
         initialMarginUsd: num(pm?.initialMargin),
         maintenanceMarginUsd: num(pm?.maintenanceMargin),
         liquidationPrice: liq > 0 ? liq : null,
       });
     }
-    const collateralUsd = num(s.collateral) / 1e6; // quote lots, USDC 6 decimals
-    if (positions.length === 0 && collateralUsd === 0) continue;
+    const collateralUsd = num(s.collateral) * QUOTE_LOT_USD;
+    const portfolioValueUsd = m ? num(m.portfolioValue) : collateralUsd;
+    if (positions.length === 0 && collateralUsd === 0 && portfolioValueUsd === 0) continue;
     subaccounts.push({
       index: s.subaccountIndex,
       collateralUsd,
+      portfolioValueUsd,
       effectiveCollateralUsd: m ? num(m.effectiveCollateral) : collateralUsd,
       initialMarginUsd: num(m?.initialMargin),
       cancelMarginUsd: num(m?.cancelMargin),
@@ -136,11 +153,13 @@ export interface RawCandle {
   markHigh: number;
   markLow: number;
   markClose: number;
+  isFinal?: boolean;
 }
 
-/** Uses mark-price OHLC, since mark drives liquidation. */
+/** Uses mark-price OHLC, since mark drives liquidation. Drops the still-forming bar. */
 export function normalizeCandles(bars: RawCandle[]): Candle[] {
   return bars
+    .filter((b) => b.isFinal !== false)
     .map((b) => ({ t: b.time, o: b.markOpen, h: b.markHigh, l: b.markLow, c: b.markClose }))
     .sort((a, b) => a.t - b.t);
 }

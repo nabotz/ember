@@ -120,6 +120,7 @@ export function buildBaseSnapshot(scenario: Scenario, authority: string, takenAt
   const sub: Subaccount = {
     index: 0,
     collateralUsd: ec - upnl,
+    portfolioValueUsd: ec,
     effectiveCollateralUsd: ec,
     initialMarginUsd: im,
     cancelMarginUsd: im * CANCEL_OF_INITIAL,

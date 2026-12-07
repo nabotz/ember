@@ -13,7 +13,10 @@ export function createRiskService(source: DataSource): RiskService {
     const snapshot = await source.getAccount(authority);
     const symbols = [...new Set(snapshot.subaccounts.flatMap((s) => s.positions.map((p) => p.symbol)))];
     const [funding, vols] = await Promise.all([
-      source.getFundingPayments(authority, now - 7 * DAY).catch(() => []),
+      source.getFundingPayments(authority, now - 7 * DAY).catch((err) => {
+        console.warn(`funding history unavailable for ${authority}:`, (err as Error).message);
+        return [];
+      }),
       Promise.all(
         symbols.map(async (sym) => {
           const candles = await source.getCandles(sym, now - 8 * DAY).catch(() => []);
@@ -39,8 +42,12 @@ export function createRiskService(source: DataSource): RiskService {
     async whatIf(authority, shocks) {
       const ctx = await load(authority);
       const shocked = applyShocks(ctx.snapshot, shocks);
+      // Only subaccounts the shock newly pushes past maintenance.
+      const wasLiquidatable = new Set(
+        ctx.snapshot.subaccounts.filter((s) => RISK_TIERS.indexOf(s.riskTier) >= LIQUIDATABLE).map((s) => s.index),
+      );
       const liquidated = shocked.subaccounts
-        .filter((s) => RISK_TIERS.indexOf(s.riskTier) >= LIQUIDATABLE)
+        .filter((s) => RISK_TIERS.indexOf(s.riskTier) >= LIQUIDATABLE && !wasLiquidatable.has(s.index))
         .flatMap((s) => s.positions.map((p) => p.symbol));
       return { shocks, before: assess(ctx.snapshot, ctx), after: assess(shocked, ctx), liquidated };
     },
