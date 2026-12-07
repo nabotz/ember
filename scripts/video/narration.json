@@ -1,0 +1,56 @@
+[
+  {
+    "id": "01-intro",
+    "shot": "Empty chat with the description animation, then START",
+    "caption": "Read-only liquidation monitor for Phoenix perps. No wallet connect, no signing.",
+    "text": "Perp traders get liquidated while they sleep. Ember is a read-only liquidation monitor for Phoenix perps on Solana. No wallet connect. No signing."
+  },
+  {
+    "id": "02-radar",
+    "shot": "Liquidation radar list",
+    "caption": "Real Phoenix wallets, found from Solana transaction logs, closest to liquidation first.",
+    "text": "These are real Phoenix wallets, found from Solana transaction logs and ranked by how close they are to liquidation. One tap to watch."
+  },
+  {
+    "id": "03-card",
+    "shot": "Risk card image after tapping Watch",
+    "caption": "Distance to liquidation, compared with a normal day's move.",
+    "text": "The card shows the number that matters: the distance to liquidation, and how it compares with a normal day's move."
+  },
+  {
+    "id": "04-stress",
+    "shot": "Stress tab",
+    "caption": "What one, two or three bad days would do, and how much to add, to which account.",
+    "text": "The stress test shows what one, two or three bad days would do, and exactly how much to add, and to which account, to get back to safe."
+  },
+  {
+    "id": "05-demo",
+    "shot": "/demo alerts arriving (sped up)",
+    "caption": "Demo: a SOL crash on a sample account. One alert per level, no spam on recovery.",
+    "text": "The demo replays a SOL crash on a sample account built from real Phoenix data. Alerts escalate once per level, from watch to critical. Recovery needs two confirming readings, so there is no spam."
+  },
+  {
+    "id": "06-paste",
+    "shot": "Paste address, Watch, Funding tab",
+    "caption": "Paste any address. Funding paid, and days until it eats the margin buffer.",
+    "text": "Paste any wallet address to watch it. Ember totals the funding paid, and how many days until funding alone eats the margin buffer."
+  },
+  {
+    "id": "07-rates",
+    "shot": "/rates",
+    "caption": "Funding rates across every Phoenix market.",
+    "text": "And funding rates across every Phoenix market, ranked."
+  },
+  {
+    "id": "08-qa",
+    "shot": "Plain-language question and answer",
+    "caption": "Ask in plain words. Bring your own LLM key. Same tools over MCP.",
+    "text": "Ask in plain words. Bring your own LLM key if you want, and the same tools are available to AI agents over MCP."
+  },
+  {
+    "id": "09-end",
+    "shot": "End card",
+    "caption": "t.me/emberperpbot · github.com/nabotz/ember",
+    "text": "Ember uses Phoenix's own liquidation prices, and its model matches them. Try it on Telegram at ember perp bot."
+  }
+]

@@ -1,0 +1,75 @@
+// Assembles the demo video: title card, one segment per narration line
+// (screen-recording cut + caption panel + voice-over), end card.
+// Inputs: video/cuts.json, video/build/vo/*.wav, video/build/stills/*.png.
+// Output: video/ember-demo.mp4 (1920x1080, 30 fps). Needs ffmpeg/ffprobe.
+// Usage: tsx scripts/video/build.ts [cuts.json]
+import { execFileSync } from "node:child_process";
+import { mkdir, readFile, writeFile } from "node:fs/promises";
+import { join } from "node:path";
+
+interface Cut {
+  /** Narration id, e.g. "02-radar". */
+  id: string;
+  /** Source recording and the span to use, in seconds. */
+  src: string;
+  start: number;
+  end: number;
+}
+
+const FPS = 30;
+const TAIL = 0.6; // breathing room after each line
+const MAX_SPEED = 8;
+const BG = "0x0B0C10";
+const build = "video/build";
+
+const run = (args: string[]) => execFileSync("ffmpeg", ["-y", "-loglevel", "error", ...args], { stdio: "inherit" });
+const duration = (file: string) =>
+  Number(execFileSync("ffprobe", ["-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", file]).toString().trim());
+const encode = ["-c:v", "libx264", "-preset", "medium", "-crf", "20", "-pix_fmt", "yuv420p", "-r", String(FPS), "-c:a", "aac", "-b:a", "160k", "-ar", "48000", "-ac", "2"];
+
+async function still(name: string, png: string, seconds: number, vo?: string) {
+  const out = join(build, `seg-${name}.mp4`);
+  const audio = vo ? ["-i", vo] : ["-f", "lavfi", "-i", "anullsrc=r=48000:cl=stereo"];
+  const d = vo ? duration(vo) + TAIL : seconds;
+  run(["-loop", "1", "-framerate", String(FPS), "-i", png, ...audio, "-filter_complex", `[1:a]apad=whole_dur=${d}[a]`, "-map", "0:v", "-map", "[a]", "-t", String(d), ...encode, out]);
+  return out;
+}
+
+async function segment(cut: Cut) {
+  const vo = join(build, "vo", `${cut.id}.wav`);
+  const spoken = duration(vo) + TAIL;
+  const span = cut.end - cut.start;
+  // Long waits (the demo playing out) are sped up to fit the narration; short shots play at 1x and hold.
+  const speed = Math.min(MAX_SPEED, Math.max(1, span / spoken));
+  // If even MAX_SPEED can't fit the span, let the footage finish after the line ends.
+  const target = Math.max(spoken, span / speed);
+  const out = join(build, `seg-${cut.id}.mp4`);
+  run([
+    "-f", "lavfi", "-i", `color=c=${BG}:s=1920x1080:r=${FPS}`,
+    "-ss", String(cut.start), "-to", String(cut.end), "-i", cut.src,
+    "-i", join(build, "stills", `cap-${cut.id}.png`),
+    "-i", vo,
+    "-filter_complex",
+    [
+      // Footage fits a 900x1000 box in the left half, with a hairline border.
+      `[1:v]setpts=(PTS-STARTPTS)/${speed},fps=${FPS},scale=900:1000:force_original_aspect_ratio=decrease,pad=iw+4:ih+4:2:2:color=0x23262F,tpad=stop_mode=clone:stop_duration=${target}[f]`,
+      `[0:v][f]overlay=x=(960-w)/2:y=(1080-h)/2:shortest=0[b]`,
+      `[b][2:v]overlay=0:0[v]`,
+      `[3:a]apad=whole_dur=${target}[a]`,
+    ].join(";"),
+    "-map", "[v]", "-map", "[a]", "-t", String(target), ...encode, out,
+  ]);
+  console.log(`${cut.id}: ${span.toFixed(1)}s of footage at ${speed.toFixed(2)}x → ${target.toFixed(1)}s`);
+  return out;
+}
+
+const cuts: Cut[] = JSON.parse(await readFile(process.argv[2] ?? "video/cuts.json", "utf8"));
+await mkdir(build, { recursive: true });
+const parts = [await still("title", join(build, "stills", "title.png"), 2.5)];
+for (const cut of cuts) parts.push(await segment(cut));
+parts.push(await still("end", join(build, "stills", "end.png"), 0, join(build, "vo", "09-end.wav")));
+
+const list = join(build, "concat.txt");
+await writeFile(list, parts.map((p) => `file '${p.replaceAll("\\", "/").replace(/^video\/build\//, "")}'`).join("\n"));
+run(["-f", "concat", "-safe", "0", "-i", list, "-c", "copy", "-movflags", "+faststart", "video/ember-demo.mp4"]);
+console.log(`video/ember-demo.mp4 · ${duration("video/ember-demo.mp4").toFixed(1)}s`);
