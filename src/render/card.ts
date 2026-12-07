@@ -97,7 +97,7 @@ function hero(p: PositionRisk | undefined): string {
     return `${text(PAD, 380, "Past liq", { size: 120, weight: 700, fill: color })}
       ${text(PAD, 440, "mark is beyond the liquidation price", { size: 32, fill: MUTED })}`;
   }
-  const sigma = finite(p.distanceSigma) ? ` · ${p.distanceSigma.toFixed(1)}σ` : "";
+  const sigma = finite(p.distanceSigma) ? ` · ${p.distanceSigma.toFixed(1)}× daily move` : "";
   return `${text(PAD, 380, percent(pct), { size: 150, weight: 700, fill: color })}
     ${text(PAD, 440, `to liquidation${sigma}`, { size: 32, fill: MUTED })}`;
 }

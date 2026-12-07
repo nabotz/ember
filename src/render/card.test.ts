@@ -43,7 +43,7 @@ function withPosition(p: PositionRisk): CardInput {
 describe("riskCardSvg", () => {
   it("leads with distance to liquidation and shows mark, liq and PnL", () => {
     const svg = riskCardSvg(input);
-    for (const t of ["EMBER", "Cnu7…WX8o", "DANGER", "SOL-PERP", "LONG 50", "8.6%", "to liquidation · 1.4σ", "$49.42", "$45.17", "−$129.00"]) {
+    for (const t of ["EMBER", "Cnu7…WX8o", "DANGER", "SOL-PERP", "LONG 50", "8.6%", "to liquidation · 1.4× daily move", "$49.42", "$45.17", "−$129.00"]) {
       expect(svg).toContain(t);
     }
     expect(svg).not.toContain("DEMO");
@@ -52,7 +52,7 @@ describe("riskCardSvg", () => {
   it("omits sigma when unknown and still draws the liquidation line without history", () => {
     const svg = riskCardSvg({ ...withPosition({ ...position, distanceSigma: null }), history: {} });
     expect(svg).toContain("to liquidation</text>");
-    expect(svg).not.toContain("σ");
+    expect(svg).not.toContain("daily move");
     expect(svg).toContain("stroke-dasharray");
   });
 
