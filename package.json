@@ -12,11 +12,13 @@
     "start": "tsx src/main.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
-    "fixtures:snapshot": "tsx scripts/snapshot-fixtures.ts"
+    "fixtures:snapshot": "tsx scripts/snapshot-fixtures.ts",
+    "mcp": "tsx src/mcp/server.ts"
   },
   "license": "MIT",
   "dependencies": {
     "@ellipsis-labs/rise": "^0.13.0",
+    "@modelcontextprotocol/sdk": "^1.32.2",
     "dotenv": "^18.0.10",
     "grammy": "^1.48.0",
     "zod": "^4.6.7"
