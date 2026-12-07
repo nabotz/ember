@@ -5,19 +5,20 @@ import type { InlineKeyboardMarkup, User } from "grammy/types";
 import { describe, expect, it, vi } from "vitest";
 import type { AlertEvent } from "../core/types.js";
 import type { LlmConfig, LlmSettingsDeps } from "../qa/llm/index.js";
+import type { RadarEntry } from "../radar/radar.js";
 import { JsonKvStore } from "../store/json-kv-store.js";
 import { decryptSecret } from "../store/secret-box.js";
-import { createBot } from "./index.js";
+import { createBot, type BotDeps } from "./index.js";
 import { criticalRisk, dangerRisk, FakeDemoControl, FakeRiskService, MemoryWatchStore, okRisk } from "./fakes.js";
 
 type SentMessage = { text: string; parse_mode?: string; reply_markup?: InlineKeyboardMarkup };
 
-function setup(llm?: LlmSettingsDeps) {
+function setup(llm?: LlmSettingsDeps, radar?: BotDeps["radar"]) {
   const risk = new FakeRiskService();
   const watches = new MemoryWatchStore();
   const demo = new FakeDemoControl();
   const qa = { answer: vi.fn().mockResolvedValue("Status <unsafe> & ready") };
-  const { bot, alertSink } = createBot({ token: "123:test-token", risk, watches, demo, qa, llm });
+  const { bot, alertSink } = createBot({ token: "123:test-token", risk, watches, demo, qa, llm, radar });
   bot.botInfo = {
     id: 123, is_bot: true, first_name: "ember", username: "ember_test_bot",
     can_join_groups: false, can_read_all_group_messages: false, supports_guest_queries: false,
@@ -157,6 +158,51 @@ describe("ember Telegram bot", () => {
     expect(await watches.listByChat(42)).toMatchObject([{ authority: "demo:42", label: "Demo", demo: true }]);
     expect((await say("Am I safe?")).text).toBe("Status &lt;unsafe&gt; &amp; ready");
     expect(qa.answer).toHaveBeenCalledWith({ chatId: 42 }, "Am I safe?");
+  });
+
+  it("renders Liquidation Radar and watches the wallet shown on the original card after a refresh", async () => {
+    const entries: RadarEntry[] = [
+      {
+        authority: criticalRisk.authority, level: "critical", riskTier: "liquidatable", equityUsd: 10,
+        closest: { ...criticalRisk.positions[0]!, symbol: "BTC", side: "short", distancePct: 0.012, distanceSigma: 0.3 },
+        positionsCount: 1, at: Date.now() - 12_000,
+      },
+      {
+        authority: dangerRisk.authority, level: "danger", riskTier: "atRisk", equityUsd: dangerRisk.equityUsd,
+        closest: dangerRisk.positions[0]!, positionsCount: 2, at: Date.now() - 5_000,
+      },
+    ];
+    const top = vi.fn<(n: number) => Promise<RadarEntry[]>>()
+      .mockResolvedValueOnce(entries).mockResolvedValue([...entries].reverse());
+    const { say, click, watches, risk } = setup(undefined, { top });
+    const lookup = vi.spyOn(risk, "getRisk");
+
+    const radar = await say("/radar");
+    expect(radar.text).toContain("Closest to liquidation on Phoenix right now");
+    expect(radar.text).toMatch(/Data \d+s old/u);
+    expect(radar.text).toContain("🔴 <code>BP7s…bxKz</code> · BTC short · 1.2% to liq (0.3σ) · $10 equity");
+    expect(radar.text).toContain("Public on-chain data · Read-only.");
+    const watch = button(radar, "👁 Watch #2");
+    expect(button(await click(button(radar, "🔄 Refresh")), "👁 Watch #2")).not.toBe(watch);
+    expect((await click(watch)).text).toContain("Radar #2");
+    expect(lookup).toHaveBeenCalledExactlyOnceWith(dangerRisk.authority);
+    expect(await watches.listByChat(42)).toMatchObject([{ authority: dangerRisk.authority, label: "Radar #2", demo: false }]);
+    expect(top.mock.calls).toEqual([[5], [5]]);
+
+    const welcome = await say("/start");
+    expect((await click(button(welcome, "🔥 Liquidation radar"))).text).toContain("Closest to liquidation");
+    expect((await say("/help")).text).toContain("<code>/radar</code>");
+  });
+
+  it("reports an empty or unavailable Liquidation Radar", async () => {
+    const emptyRadar = setup(undefined, { top: vi.fn().mockResolvedValue([]) });
+    const empty = await emptyRadar.say("/radar");
+    expect(empty.text).toContain("No wallets with a known liquidation distance right now.");
+    expect(empty.reply_markup?.inline_keyboard.flat().map(({ text }) => text)).toEqual(["🔄 Refresh"]);
+
+    const withoutRadar = setup();
+    expect((await withoutRadar.say("/radar")).text).toContain("Liquidation radar is unavailable");
+    expect(withoutRadar.qa.answer).not.toHaveBeenCalled();
   });
 
   it("sends alerts with a wallet-specific status button and swallows only Telegram 403", async () => {
