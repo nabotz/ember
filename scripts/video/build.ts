@@ -35,6 +35,19 @@ async function still(name: string, png: string, seconds: number, vo?: string) {
   return out;
 }
 
+/** Full-frame slides revealed over one narration line (the hook). `at` = fraction of the line where each slide starts. */
+async function slides(name: string, pngs: string[], at: number[], vo: string) {
+  const d = duration(vo) + TAIL;
+  const list = join(build, `${name}.txt`);
+  const rel = (p: string) => p.replaceAll("\\", "/").replace(/^video\/build\//, "");
+  const lines = pngs.map((p, i) => `file '${rel(p)}'\nduration ${(((at[i + 1] ?? 1) - at[i]!) * d).toFixed(3)}`);
+  // The concat demuxer needs the last file repeated to honour its duration.
+  await writeFile(list, [...lines, `file '${rel(pngs.at(-1)!)}'`].join("\n"));
+  const out = join(build, `seg-${name}.mp4`);
+  run(["-f", "concat", "-safe", "0", "-i", list, "-i", vo, "-filter_complex", `[0:v]fps=${FPS},format=yuv420p[v];[1:a]apad=whole_dur=${d}[a]`, "-map", "[v]", "-map", "[a]", "-t", String(d), ...encode, out]);
+  return out;
+}
+
 async function segment(cut: Cut) {
   const vo = join(build, "vo", `${cut.id}.wav`);
   const spoken = duration(vo) + TAIL;
@@ -65,7 +78,11 @@ async function segment(cut: Cut) {
 
 const cuts: Cut[] = JSON.parse(await readFile(process.argv[2] ?? "video/cuts.json", "utf8"));
 await mkdir(build, { recursive: true });
-const parts = [await still("title", join(build, "stills", "title.png"), 2.5)];
+const stills = join(build, "stills");
+const parts = [
+  await slides("hook", [1, 2, 3].map((n) => join(stills, `hook-${n}.png`)), [0, 0.42, 0.72], join(build, "vo", "00-hook.wav")),
+  await still("title", join(stills, "title.png"), 2.5),
+];
 for (const cut of cuts) parts.push(await segment(cut));
 parts.push(await still("end", join(build, "stills", "end.png"), 0, join(build, "vo", "09-end.wav")));
 

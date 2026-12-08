@@ -75,9 +75,37 @@ await png(
   "video/build/stills/end.png",
 );
 
+// Hook: a real Dec 7 event, revealed row by row (hook-1..3). Values from Ember's radar
+// output at 14:49 UTC and Phoenix's liquidation history for the same wallet.
+const CRIT = "#EF4444";
+const hookRows = [
+  { time: "14:49 UTC", who: "EMBER RADAR", whoFill: EMBER, what: "BTC short · 1.2% to liquidation", detail: "predicted liquidation price $46,944" },
+  { time: "15:03 UTC", who: "PHOENIX", whoFill: MUTED, what: "BTC short liquidated at $46,993", detail: "tx 5aDzyw2cwhjs…JKL7RTyK2" },
+  { time: "15:38 UTC", who: "PHOENIX", whoFill: MUTED, what: "ETH short liquidated at $1,478.90", detail: "Ember predicted $1,477.80 · tx 4DABSmV4Gnnh…gSTRLqv" },
+];
+for (let n = 1; n <= hookRows.length; n++) {
+  const rows = hookRows.slice(0, n).map((r, i) => {
+    const y = 420 + i * 170;
+    return `
+      <text x="160" y="${y}" fill="${MUTED}" font-family="JetBrains Mono" font-size="34">${r.time}</text>
+      <text x="420" y="${y}" fill="${r.whoFill}" font-family="JetBrains Mono" font-weight="700" font-size="30" letter-spacing="3">${r.who}</text>
+      <text x="720" y="${y}" fill="${i ? CRIT : INK}" font-family="Inter" font-weight="600" font-size="44">${esc(r.what)}</text>
+      <text x="720" y="${y + 52}" fill="${MUTED}" font-family="JetBrains Mono" font-size="28">${esc(r.detail)}</text>
+      <path d="M 160 ${y + 95} H 1760" stroke="#23262F" stroke-width="2"/>`;
+  });
+  await png(
+    frame(`
+      ${wordmark(160, 200, 30)}
+      <text x="160" y="270" fill="${MUTED}" font-family="Inter" font-size="34">December 7, 2026 · wallet 6VAH…2EoT · public on-chain data</text>
+      ${rows.join("")}
+    `),
+    `video/build/stills/hook-${n}.png`,
+  );
+}
+
 // Caption panels: right half of the frame, transparent, footage sits on the left.
 const lines: { id: string; caption: string }[] = JSON.parse(await readFile("scripts/video/narration.json", "utf8"));
-for (const { id, caption } of lines) {
+for (const { id, caption } of lines.filter((l) => l.caption)) {
   const rows = wrap(caption, 30);
   const top = H / 2 - (rows.length * 64) / 2 + 40;
   const text = rows

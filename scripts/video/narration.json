@@ -1,5 +1,11 @@
 [
   {
+    "id": "00-hook",
+    "shot": "Timeline stills: Ember radar flag, then two Phoenix liquidations (real data, Dec 7)",
+    "caption": "",
+    "text": "On Monday, Ember's radar flagged this wallet: a Bitcoin short, one point two percent from liquidation. Fourteen minutes later, Phoenix liquidated it, within fifty dollars of the price Ember predicted."
+  },
+  {
     "id": "01-intro",
     "shot": "Empty chat with the description animation, then START",
     "caption": "Read-only liquidation monitor for Phoenix perps. No wallet connect, no signing.",
@@ -8,8 +14,8 @@
   {
     "id": "02-radar",
     "shot": "Liquidation radar list",
-    "caption": "Real Phoenix wallets, found from Solana transaction logs, closest to liquidation first.",
-    "text": "These are real Phoenix wallets, found from Solana transaction logs and ranked by how close they are to liquidation. One tap to watch."
+    "caption": "Real Phoenix wallets, read straight from Solana. No keys needed, so Ember can stay read-only.",
+    "text": "Every Phoenix position lives on Solana, so any wallet's risk can be read without keys. That's why Ember can be read-only. The radar ranks real wallets by how close they are to liquidation. One tap to watch."
   },
   {
     "id": "03-card",
