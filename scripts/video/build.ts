@@ -16,6 +16,8 @@ interface Cut {
   end: number;
   /** Optional ffmpeg crop "w:h:x:y" applied to the source first (e.g. a recorder's content area). */
   crop?: string;
+  /** Override the speed-up cap for this cut (default MAX_SPEED). */
+  maxSpeed?: number;
 }
 
 const FPS = 30;
@@ -55,7 +57,7 @@ async function segment(cut: Cut) {
   const spoken = duration(vo) + TAIL;
   const span = cut.end - cut.start;
   // Long waits (the demo playing out) are sped up to fit the narration; short shots play at 1x and hold.
-  const speed = Math.min(MAX_SPEED, Math.max(1, span / spoken));
+  const speed = Math.min(cut.maxSpeed ?? MAX_SPEED, Math.max(1, span / spoken));
   // If even MAX_SPEED can't fit the span, let the footage finish after the line ends.
   const target = Math.max(spoken, span / speed);
   const out = join(build, `seg-${cut.id}.mp4`);
