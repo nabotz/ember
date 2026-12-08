@@ -14,6 +14,8 @@ interface Cut {
   src: string;
   start: number;
   end: number;
+  /** Optional ffmpeg crop "w:h:x:y" applied to the source first (e.g. a recorder's content area). */
+  crop?: string;
 }
 
 const FPS = 30;
@@ -65,7 +67,7 @@ async function segment(cut: Cut) {
     "-filter_complex",
     [
       // Footage fits a 900x1000 box in the left half, with a hairline border.
-      `[1:v]setpts=(PTS-STARTPTS)/${speed},fps=${FPS},scale=900:1000:force_original_aspect_ratio=decrease,pad=iw+4:ih+4:2:2:color=0x23262F,tpad=stop_mode=clone:stop_duration=${target}[f]`,
+      `[1:v]${cut.crop ? `crop=${cut.crop},` : ""}setpts=(PTS-STARTPTS)/${speed},fps=${FPS},scale=900:1000:force_original_aspect_ratio=decrease,pad=iw+4:ih+4:2:2:color=0x23262F,tpad=stop_mode=clone:stop_duration=${target}[f]`,
       `[0:v][f]overlay=x=(960-w)/2:y=(1080-h)/2:shortest=0[b]`,
       `[b][2:v]overlay=0:0[v]`,
       `[3:a]apad=whole_dur=${target}[a]`,
