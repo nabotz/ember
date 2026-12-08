@@ -11,5 +11,6 @@
     "types": ["node"],
     "outDir": "dist"
   },
-  "include": ["src", "scripts", "test"]
+  "include": ["src", "scripts", "test"],
+  "exclude": ["scripts/video/recorder"]
 }

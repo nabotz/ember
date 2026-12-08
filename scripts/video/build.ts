@@ -1,11 +1,14 @@
 // Assembles the demo video: title card, one segment per narration line
 // (screen-recording cut + caption panel + voice-over), end card.
 // Inputs: video/cuts.json, video/build/vo/*.wav, video/build/stills/*.png.
-// Output: video/ember-demo.mp4 (1920x1080, 30 fps). Needs ffmpeg/ffprobe.
+// Output: video/ember-demo-final.mp4 (1920x1080, 30 fps, burned-in subtitles, loudness-normalized)
+// and video/ember-demo.srt. Needs ffmpeg/ffprobe.
 // Usage: tsx scripts/video/build.ts [cuts.json]
 import { execFileSync } from "node:child_process";
+import { existsSync } from "node:fs";
 import { mkdir, readFile, writeFile } from "node:fs/promises";
 import { join } from "node:path";
+import { cuesFromAlignment, toAss, toSrt, type Cue } from "./subtitles.js";
 
 interface Cut {
   /** Narration id, e.g. "02-radar". */
@@ -83,14 +86,33 @@ async function segment(cut: Cut) {
 const cuts: Cut[] = JSON.parse(await readFile(process.argv[2] ?? "video/cuts.json", "utf8"));
 await mkdir(build, { recursive: true });
 const stills = join(build, "stills");
-const parts = [
-  await slides("hook", [1, 2, 3].map((n) => join(stills, `hook-${n}.png`)), [0, 0.42, 0.72], join(build, "vo", "00-hook.wav")),
-  await still("title", join(stills, "title.png"), 2.5),
+// Each part remembers which narration line starts at its beginning (for subtitles).
+const parts: { file: string; vo?: string }[] = [
+  { file: await slides("hook", [1, 2, 3].map((n) => join(stills, `hook-${n}.png`)), [0, 0.42, 0.72], join(build, "vo", "00-hook.wav")), vo: "00-hook" },
+  { file: await still("title", join(stills, "title.png"), 2.5) },
 ];
-for (const cut of cuts) parts.push(await segment(cut));
-parts.push(await still("end", join(build, "stills", "end.png"), 0, join(build, "vo", "09-end.wav")));
+for (const cut of cuts) parts.push({ file: await segment(cut), vo: cut.id });
+parts.push({ file: await still("end", join(build, "stills", "end.png"), 0, join(build, "vo", "09-end.wav")), vo: "09-end" });
 
 const list = join(build, "concat.txt");
-await writeFile(list, parts.map((p) => `file '${p.replaceAll("\\", "/").replace(/^video\/build\//, "")}'`).join("\n"));
+await writeFile(list, parts.map((p) => `file '${p.file.replaceAll("\\", "/").replace(/^video\/build\//, "")}'`).join("\n"));
 run(["-f", "concat", "-safe", "0", "-i", list, "-c", "copy", "-movflags", "+faststart", "video/ember-demo.mp4"]);
-console.log(`video/ember-demo.mp4 · ${duration("video/ember-demo.mp4").toFixed(1)}s`);
+
+// Subtitles: narration timing (from the TTS alignment) shifted to where each part starts.
+const cues: Cue[] = [];
+let offset = 0;
+for (const part of parts) {
+  const align = part.vo && join(build, "vo", `${part.vo}.align.json`);
+  if (align && existsSync(align)) cues.push(...cuesFromAlignment(JSON.parse(await readFile(align, "utf8")), offset));
+  offset += duration(part.file);
+}
+await writeFile(join(build, "subs.ass"), toAss(cues));
+await writeFile("video/ember-demo.srt", toSrt(cues));
+
+run([
+  "-i", "video/ember-demo.mp4",
+  "-vf", `subtitles=filename=${join(build, "subs.ass").replaceAll("\\", "/")}:fontsdir=assets/fonts`,
+  "-af", "loudnorm=I=-16:TP=-1.5:LRA=11",
+  ...encode, "-movflags", "+faststart", "video/ember-demo-final.mp4",
+]);
+console.log(`video/ember-demo-final.mp4 · ${duration("video/ember-demo-final.mp4").toFixed(1)}s · ${cues.length} subtitle cues`);
